@@ -11,41 +11,24 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 ## Agreed technical decisions
 
 - Single Git repository with `backend/` and `frontend/` directories; conventional Laravel application with clear business boundaries (lightweight modular monolith).
-- PHP 8.4.28, Composer 2.9.2, Laravel and Eloquent/query builder; React, TypeScript, Vite, Tailwind CSS and React Router. Use native Fetch, local state and React Context where sufficient. Do not introduce extra dependencies without justification.
-- REST API with JSON. Keep business decisions and authorization on the backend. Use Laravel validation and conventional framework patterns; extract complex checkout logic into a dedicated action/service, not a generic repository layer.
-- PostgreSQL 17 locally. Windows and PhpStorm; no WSL. Docker postponed for local development; deployment-only Docker may be considered separately. Prefer same-origin production deployment for Sanctum session-based SPA authentication. Hosting and exact framework versions are not yet finalized; verify compatibility and deployment early.
-- Guest cart in local storage with offer IDs and quantities; backend independently validates prices, inventory and ownership. No cart tables initially.
+- The backend uses PHP 8.4.28, Composer 2.9.2, Laravel 13.45.0, Sanctum 4.5.0, and Eloquent. The frontend scaffold uses React 19.3.1, TypeScript 7.0.2, and Vite 8.4.1. Tailwind CSS and React Router are planned. Use native Fetch, local state, and React Context where sufficient. The lockfiles record exact package versions.
+- The REST API returns JSON. The backend owns validation and authorization. `CheckoutAction` handles purchase allocation and persistence.
+- Local development uses PostgreSQL 17, Windows, and PhpStorm. Prefer same-origin production deployment for Sanctum session authentication. Hosting is pending. Validate public deployment and `pg_trgm` support early.
 - Use PHPUnit for database-free unit tests with mocks where appropriate and smoke tests that boot Laravel without database access. Use one local PostgreSQL development database with realistic seed data for manual testing. Reconsider automated database integration tests later if needed.
 
-## Agreed database design (conceptual; implement only when requested)
+## Database design
 
-Eight domain tables, excluding framework infrastructure:
-
-| Table | Proposed fields |
-| --- | --- |
-| users | id, name, email, password, timestamps |
-| products | id, name, slug, description, platform, region, image_url, activation_instructions (optional), timestamps |
-| sellers | id, name, timestamps |
-| offers | id, product_id, seller_id, price_minor, currency_code, is_active, timestamps |
-| digital_keys | id, offer_id, code, created_at |
-| orders | id, user_id, total_minor, currency_code, idempotency_key, created_at |
-| order_items | id, order_id, digital_key_id, unit_price_minor, created_at |
-| homepage_sections | id, type, title, subtitle, image_url, target_url, position, is_active, timestamps |
-
-- Use BIGINT primary keys following Laravel conventions and required foreign keys with restrictive deletion for purchase-domain relationships. Use unique normalized user email, product slug, seller name, offer (product_id, seller_id), digital key code, order item digital_key_id, and order (user_id, idempotency_key).
-- Products represent purchasable platform/region combinations; sellers are seeded entities, not user accounts. Platform/region use controlled strings and check constraints; exact allowed values to confirm before migrations. One seller offer per product; active status controls listing availability.
-- Money uses BIGINT minor units, not floats. Currency codes are three-letter codes; EUR only initially, with matching application validation and database constraints. Order items inherit order currency. Do not implement conversion or exchange rates; future rates would use exact decimal arithmetic. Positive monetary amounts and nonnegative homepage positions are enforced. Cap quantities/totals to sensible safe ranges before checkout implementation.
-- Each digital key belongs to one offer and is fictional/non-redeemable. One order item represents one purchased key. Availability is derived from absence of an order item referencing the key; no redundant stock counter or sold flag. Order items do not duplicate offer_id. Keep key-to-offer and historical purchase relationships stable. Store historical unit prices and order totals; product/seller name snapshots are optional. No pending order/payment tables for immediate simulated checkout.
-- Homepage content comes from backend providers/queries: database-configured banners, best sellers based on completed purchases, and featured affordable offers; no hardcoded promotional content or fabricated discounts in frontend. Seed realistic data including valid historical purchases if needed.
-- Catalog price is the lowest active, in-stock offer price. Search uses escaped case-insensitive ILIKE for literal substrings plus pg_trgm word similarity for typos, literal matches ranked first. One GIN trigram index on products.name; verify extension support locally and in production and tune threshold against fixtures. Combine search, filters, sorting and pagination in the catalog endpoint. Explicit sort takes precedence over relevance; use stable tie-breakers. Consider short queries separately.
-- Initial relationship/query indexes: products(platform, region), offers(product_id, seller_id) unique, offers(seller_id), digital_keys(offer_id), orders(user_id, created_at), order_items(order_id); unique constraints already supply indexes. Avoid speculative or duplicate indexes.
+- Migrations define eight domain tables: `users`, `products`, `sellers`, `offers`, `digital_keys`, `orders`, `order_items`, and `homepage_sections`. They enforce BIGINT IDs, restrictive purchase relationships, and uniqueness for normalized email, product slug, seller name, each product/seller offer, and digital key code.
+- Products represent a platform and region combination. Supported platforms are Steam, Xbox, PlayStation, and Nintendo Switch. Supported regions are Global and Europe. Sellers are seeded entities. Offer activity controls whether an offer can be purchased.
+- Money uses positive BIGINT minor units and EUR. Orders store the total and order items store the historical unit price. Each order item points to one fictional digital key, and availability is derived from keys without an order item.
+- The homepage combines database banners with best sellers and games under €10. Catalog pricing uses the lowest active, in-stock offer. Catalog search uses escaped `ILIKE` and adds GIN-backed `pg_trgm` typo matching from three characters. Explicit sort takes precedence over relevance, and product ID breaks ties.
 
 ## Checkout invariants
 
-- Authenticate and validate the cart, including positive quantities, valid offers and confirmed prices. Never trust a client total. On price or availability changes, reject with a clear conflict response and allow reconfirmation.
-- Use one PostgreSQL transaction at READ COMMITTED. Acquire pessimistic row locks on all relevant offers in ascending ID order; query available keys and current prices after locks are acquired. Every inventory-allocation operation must follow this protocol. Allocate only unpurchased keys, calculate totals on the server, simulate payment and create order/items atomically. Roll back on failure; return keys only after commit.
-- Enforce unique order_items.digital_key_id as the final double-sale safeguard. Restrict key access to the owner of the completed order; never expose keys in public API responses.
-- Use a per-user checkout idempotency key. A repeat of the same purchase must return the original order; reject reuse with a different payload. Decide canonical request fingerprint storage and concurrent retry handling before implementation (unique constraint alone is not the complete protocol).
+- Authenticate and validate the UUID and item structure before lookup, including ceilings of 100 distinct offers and 50 keys per offer. The default business limits are 20 offers, 10 keys per offer, and €1,000 per order. Startup validates configurable cart limits against the technical ceilings. Current business limits apply to new orders.
+- In one PostgreSQL `READ COMMITTED` transaction, lock the buyer's user row with `FOR UPDATE` before looking up the order by `(user_id, idempotency_key)`. This serializes checkout attempts for the same buyer, including carts with disjoint offers. Compare offer IDs, quantities, and expected unit prices against stored order items and their keys, independent of payload order. An exact replay returns the original order even after business limits change. A changed payload returns `409 idempotency_key_reused`.
+- For a new purchase, lock all requested offer rows with `FOR UPDATE` in ascending ID order, then evaluate the locked offers' prices and query available keys in fresh statements. All inventory allocation follows this lock order. Calculate the total on the server and write the completed order and its allocations atomically. Reject price or stock changes for reconfirmation and roll back on failure.
+- The unique constraint on `order_items.digital_key_id` is the final double-sale safeguard. Return keys only after commit and only to the authenticated order owner.
 - Verify checkout manually against PostgreSQL, including concurrency using independent connections and overlapping transactions, rollback, insufficient stock, price manipulation, duplicate requests and authorization. Revisit automated database integration tests if needed.
 
 ## Working agreement
@@ -59,6 +42,14 @@ Eight domain tables, excluding framework infrastructure:
 7. Preserve the full AI conversation history, including prompts, responses, corrections and debugging. Use the verified export workflow; do not fabricate or selectively omit history. Do not claim automatic logging unless actually available and verified. Keep secrets out of prompts and logs. Verify complete submission logs and repository access before submission.
 8. Treat deployment as mandatory: validate a minimal public deployment early, verify PostgreSQL extension support and free-tier limitations, and document setup and known limitations. Do not deploy or create external resources without explicit approval.
 
+## Frontend and user experience
+
+- Give page reads distinct loading, empty, error, and success states. Keep existing results visible during refresh when practical. Preserve user input on failure and show pending feedback on the control that submitted the request.
+- Use client validation for immediate feedback and server validation as the final authority. Show field errors beside inputs and form-wide errors near submission. Use HTTP status, stable codes, and structured fields to choose recovery actions. Treat message text as display copy.
+- Use public `GET /api/settings` for customer-facing limits and defaults. Cache settings in memory and refresh when validation indicates they may be stale. The endpoint exposes an explicit allowlist of cart, checkout, catalog, and registration settings.
+- Persist guest cart offer IDs and quantities in local storage and carry the cart through sign-in. Refresh prices and stock through cart preview before confirming checkout. Let shoppers remove unavailable lines, reduce quantities, and explicitly confirm changed prices.
+- Generate one UUID per confirmed checkout and capture the exact submitted items and expected prices. Disable duplicate submission while the request is pending. After an ambiguous response, retry the same payload and `Idempotency-Key` under the same account. Session storage can retain a pending attempt across reloads. Treat both `200` and `201` as success and reconcile the purchased items with the local cart. After a definitive cart conflict, refresh and reconfirm with a fresh key. Keep delivered keys out of browser storage.
+
 ## Current milestone
 
-Project initialization only. No marketplace models, migrations beyond framework defaults, seed data, authentication, custom API endpoints, checkout, search, or deployment configuration until separately approved. The initial Codex prompt defines the exact initialization tasks and review checkpoint.
+Review the API error contract, public settings, and checkout replay. Frontend feature work, protected order history, and deployment belong to separately approved milestones.

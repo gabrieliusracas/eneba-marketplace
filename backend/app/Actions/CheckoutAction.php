@@ -7,26 +7,33 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class CheckoutAction
 {
     public function __invoke(User $user, string $idempotencyKey, array $items): Order
     {
-        $items = collect($items)->keyBy('offer_id')->sortKeys();
+        $itemsByOffer = collect($items)->keyBy('offer_id')->sortKeys();
 
-        return DB::transaction(function () use ($user, $idempotencyKey, $items): Order {
+        return DB::transaction(function () use ($user, $idempotencyKey, $items, $itemsByOffer): Order {
             DB::statement('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
 
             // Same-user retries must serialize even when their offer sets are disjoint.
             User::query()->lockForUpdate()->findOrFail($user->id);
 
-            $order = $this->findReplay($user, $idempotencyKey, $items);
+            $order = $this->findReplay($user, $idempotencyKey, $itemsByOffer);
 
             if ($order !== null) {
                 return $order;
             }
 
-            $allocations = $this->allocateKeys($items);
+            // Apply current purchase limits only after checking for a completed order.
+            Validator::make(['items' => $items], [
+                'items' => ['array', 'max:'.config('marketplace.cart.max_offers')],
+                'items.*.quantity' => ['integer:strict', 'max:'.config('marketplace.cart.max_keys_per_offer')],
+            ])->validate();
+
+            $allocations = $this->allocateKeys($itemsByOffer);
             $total = $this->calculateTotal($allocations);
 
             // Simulated payment succeeds when the completed order and its allocations commit.

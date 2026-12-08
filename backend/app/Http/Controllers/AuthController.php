@@ -35,10 +35,15 @@ class AuthController extends Controller
         return response()->json($user->only(['id', 'name', 'email']), 201);
     }
 
-    public function login(LoginRequest $request): Response
+    public function login(LoginRequest $request): Response|JsonResponse
     {
-        if (! Auth::guard('web')->attempt($request->validated())) {
-            throw ValidationException::withMessages(['email' => __('auth.failed')]);
+        $credentials = $request->validated();
+        $password = $credentials['password'];
+        if (strlen($password) > 72 || str_contains($password, "\0") || ! Auth::guard('web')->attempt($credentials)) {
+            return response()->json([
+                'code' => 'invalid_credentials',
+                'message' => __('auth.failed'),
+            ], 422);
         }
 
         $request->session()->regenerate();

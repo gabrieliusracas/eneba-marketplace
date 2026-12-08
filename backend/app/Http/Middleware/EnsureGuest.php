@@ -11,7 +11,10 @@ class EnsureGuest
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user('web')) {
-            return response()->json(['message' => 'You are already signed in.'], 409);
+            return response()->json([
+                'code' => 'already_signed_in',
+                'message' => 'You are already signed in.',
+            ], 409);
         }
 
         return $next($request);
