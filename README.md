@@ -35,6 +35,33 @@ npm.cmd run dev
 
 Open the URL Vite prints, usually http://localhost:5173.
 
+## Session authentication
+
+Use the same origin for the browser and Laravel in production. Set
+`APP_URL` to the public HTTPS origin and `SESSION_SECURE_COOKIE=true`.
+When testing locally on a different first-party host or port, add that
+host and port to `SANCTUM_STATEFUL_DOMAINS`.
+
+With native Fetch, send `Accept: application/json` and use same-origin
+credentials. First call `GET /sanctum/csrf-cookie`. For each POST, read
+the current `XSRF-TOKEN` cookie, decode it with `decodeURIComponent`,
+and send it in the `X-XSRF-TOKEN` header. Read it again after signup,
+login, or logout because these operations regenerate the CSRF token.
+Send JSON bodies with `Content-Type: application/json`.
+
+| Request | Successful response |
+| --- | --- |
+| `POST /register` with `name`, `email`, `password`, and `password_confirmation` | `201` with `id`, `name`, and `email`, plus an authenticated session |
+| `POST /login` with `email` and `password` | `204` with an authenticated session |
+| `GET /api/user` | `200` with `id`, `name`, and `email` |
+| `POST /logout` | `204` after invalidating the session |
+
+Validation errors and invalid credentials return `422`. Requests
+without an authenticated session return `401` on protected routes.
+Signed-in users receive `409` when they try to register or log in.
+Laravel returns `419` when CSRF token validation fails and `429`
+when a rate limit is reached.
+
 ## Demo data
 
 From `backend/`, point Laravel at an empty PostgreSQL database and set
