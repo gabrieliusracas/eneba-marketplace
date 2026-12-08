@@ -17,7 +17,7 @@ class CatalogController extends Controller
 
         $availablePrices = Offer::query()
             ->where('is_active', true)
-            ->whereHas('digitalKeys', fn (Builder $keys) => $keys->whereDoesntHave('orderItem'))
+            ->whereHas('availableKeys')
             ->selectRaw('product_id, min(price_minor) as lowest_price_minor')
             ->groupBy('product_id');
 

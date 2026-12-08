@@ -25,6 +25,11 @@ class Offer extends Model
         return $this->hasMany(DigitalKey::class);
     }
 
+    public function availableKeys(): HasMany
+    {
+        return $this->digitalKeys()->whereDoesntHave('orderItem');
+    }
+
     protected function casts(): array
     {
         return [
