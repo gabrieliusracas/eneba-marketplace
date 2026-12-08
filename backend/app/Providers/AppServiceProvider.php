@@ -23,15 +23,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('registration', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('registration', fn (Request $request) => Limit::perMinute(
+            config('marketplace.rate_limits.registration.per_minute_per_ip'),
+        )->by($request->ip()));
 
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->input('email');
             $email = is_string($email) ? Str::lower(trim($email)) : '';
 
             return [
-                Limit::perMinute(30)->by($request->ip()),
-                Limit::perMinute(5)->by($email.'|'.$request->ip()),
+                Limit::perMinute(config('marketplace.rate_limits.login.per_minute_per_ip'))->by($request->ip()),
+                Limit::perMinute(config('marketplace.rate_limits.login.per_minute_per_email_and_ip'))
+                    ->by($email.'|'.$request->ip()),
             ];
         });
     }

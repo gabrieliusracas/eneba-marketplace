@@ -39,7 +39,9 @@ class CatalogController extends Controller
         };
 
         return CatalogProductResource::collection(
-            $products->orderBy('products.id')->paginate($filters['per_page'] ?? 12)->appends($filters),
+            $products->orderBy('products.id')
+                ->paginate($filters['per_page'] ?? config('marketplace.catalog.default_per_page'))
+                ->appends($filters),
         );
     }
 

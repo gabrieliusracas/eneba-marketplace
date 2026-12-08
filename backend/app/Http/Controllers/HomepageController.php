@@ -12,8 +12,6 @@ use Illuminate\Http\Request;
 
 class HomepageController extends Controller
 {
-    private const PRODUCT_LIMIT = 6;
-
     public function __invoke(Request $request): JsonResponse
     {
         $blocks = [
@@ -66,7 +64,7 @@ class HomepageController extends Controller
             ->whereNotNull('available_prices.lowest_price_minor')
             ->orderByDesc('sales.units_sold')
             ->orderBy('products.id')
-            ->limit(self::PRODUCT_LIMIT);
+            ->limit(config('marketplace.homepage.products_per_section'));
     }
 
     private function gamesUnderTenEuros(): Builder
@@ -76,6 +74,6 @@ class HomepageController extends Controller
             ->where('available_prices.lowest_price_minor', '<', 1000)
             ->orderBy('available_prices.lowest_price_minor')
             ->orderBy('products.id')
-            ->limit(self::PRODUCT_LIMIT);
+            ->limit(config('marketplace.homepage.products_per_section'));
     }
 }

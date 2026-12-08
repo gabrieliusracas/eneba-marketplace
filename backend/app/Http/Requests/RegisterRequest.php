@@ -23,7 +23,8 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => [
-                'bail', 'required', 'string', 'min:8', 'confirmed', 'max:72', 'encoding:UTF-8',
+                'bail', 'required', 'string', 'min:'.config('marketplace.registration.min_password_length'),
+                'confirmed', 'max:72', 'encoding:UTF-8',
                 function (string $attribute, string $value, Closure $fail): void {
                     if (strlen($value) > 72 || str_contains($value, "\0")) {
                         $fail('The password must be at most 72 bytes and contain no null bytes.');
