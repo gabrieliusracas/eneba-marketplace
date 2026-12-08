@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CatalogRequest;
 use App\Http\Resources\CatalogProductResource;
-use App\Models\Offer;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,15 +14,7 @@ class CatalogController extends Controller
     {
         $filters = $request->validated();
 
-        $availablePrices = Offer::query()
-            ->where('is_active', true)
-            ->whereHas('availableKeys')
-            ->selectRaw('product_id, min(price_minor) as lowest_price_minor')
-            ->groupBy('product_id');
-
-        $products = Product::query()
-            ->leftJoinSub($availablePrices, 'available_prices', 'available_prices.product_id', '=', 'products.id')
-            ->select('products.*', 'available_prices.lowest_price_minor');
+        $products = Product::query()->withLowestPrice();
 
         foreach (['platform', 'region'] as $field) {
             if (isset($filters[$field])) {
