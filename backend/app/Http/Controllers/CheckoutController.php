@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\CheckoutAction;
 use App\Actions\CheckoutConflict;
 use App\Http\Requests\CheckoutRequest;
-use App\Http\Resources\CheckoutOrderResource;
+use App\Http\Resources\OrderDetailsResource;
 use Illuminate\Http\JsonResponse;
 
 class CheckoutController extends Controller
@@ -27,7 +27,7 @@ class CheckoutController extends Controller
             'items.digitalKey.offer.product',
         ]);
 
-        return (new CheckoutOrderResource($order))->response()
+        return (new OrderDetailsResource($order))->response()
             ->setStatusCode($order->wasRecentlyCreated ? 201 : 200)
             ->header('Cache-Control', 'private, no-store');
     }

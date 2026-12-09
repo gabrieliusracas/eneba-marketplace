@@ -6,7 +6,7 @@ use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class CheckoutOrderResource extends JsonResource
+class OrderDetailsResource extends JsonResource
 {
     public function toArray(Request $request): array
     {

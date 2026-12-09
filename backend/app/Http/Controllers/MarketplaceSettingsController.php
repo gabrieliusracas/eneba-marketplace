@@ -23,6 +23,11 @@ class MarketplaceSettingsController extends Controller
                 'max_page' => config('marketplace.catalog.max_page'),
                 'max_search_length' => config('marketplace.catalog.max_search_length'),
             ],
+            'order_history' => [
+                'default_per_page' => config('marketplace.order_history.default_per_page'),
+                'max_per_page' => config('marketplace.order_history.max_per_page'),
+                'max_page' => config('marketplace.order_history.max_page'),
+            ],
             'registration' => [
                 'min_password_length' => config('marketplace.registration.min_password_length'),
             ],
