@@ -1,0 +1,109 @@
+name: eneba-marketplace
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_NAME: Eneba Marketplace Docker
+      APP_URL: http://localhost:5173
+      SANCTUM_STATEFUL_DOMAINS: localhost:5173,127.0.0.1:5173
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: eneba_marketplace
+      DB_USERNAME: eneba_marketplace
+      DB_PASSWORD: compose-dev-only
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+    volumes:
+      - app-storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./backend/app
+          target: /app/app
+          initial_sync: true
+        - action: sync
+          path: ./backend/routes
+          target: /app/routes
+          initial_sync: true
+        - action: sync
+          path: ./backend/config
+          target: /app/config
+          initial_sync: true
+        - action: sync
+          path: ./backend/database
+          target: /app/database
+          initial_sync: true
+        - action: sync
+          path: ./backend/resources
+          target: /app/resources
+          initial_sync: true
+        - action: sync
+          path: ./backend/tests
+          target: /app/tests
+          initial_sync: true
+        - action: rebuild
+          path: ./backend/composer.json
+        - action: rebuild
+          path: ./backend/composer.lock
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/up').then(response => { if (!response.ok) process.exit(1) })"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src
+          target: /app/src
+          initial_sync: true
+        - action: sync
+          path: ./frontend/public
+          target: /app/public
+          initial_sync: true
+        - action: sync
+          path: ./frontend/index.html
+          target: /app/index.html
+          initial_sync: true
+        - action: sync
+          path: ./frontend/vite.config.ts
+          target: /app/vite.config.ts
+          initial_sync: true
+        - action: rebuild
+          path: ./frontend/package.json
+        - action: rebuild
+          path: ./frontend/package-lock.json
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: eneba_marketplace
+      POSTGRES_USER: eneba_marketplace
+      POSTGRES_PASSWORD: compose-dev-only
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eneba_marketplace", "-d", "eneba_marketplace"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  app-storage:
+  postgres-data:

@@ -5,7 +5,48 @@ Internship assignment for Eneba Intern 2027.
 A digital marketplace application built with React,
 TypeScript, Laravel, and PostgreSQL.
 
-## Local development
+## Run locally with Docker
+
+Use Docker Engine 28.0 or newer for isolated test networking and Docker
+Compose 2.39.4 or newer for Watch's initial sync. On Windows, start Docker
+Desktop in Linux container mode. Check versions with `docker version` and
+`docker compose version`. [Engine release notes](https://docs.docker.com/engine/release-notes/28/)
+· [Compose release notes](https://github.com/docker/compose/releases/tag/v2.39.4)
+
+From the repository root, run the following commands.
+
+```powershell
+docker compose up --build -d --wait
+docker compose exec backend sh docker/initialize.sh
+```
+
+Run initialization once for a fresh Compose database. It creates a persistent
+Laravel app key, applies migrations, seeds the demo data, and prints the
+generated password for `reviewer@example.test`. Keep that password locally.
+
+Open http://localhost:5173 for the React scaffold or
+http://localhost:5173/api/products for the seeded API. Vite proxies Laravel
+and Sanctum requests through the same browser origin. The marketplace UI is
+still pending.
+
+Use `docker compose up -d --wait` for subsequent starts and `docker compose down` to
+stop the stack. The named volumes retain the database and app key.
+
+Run `docker compose watch` during development. It syncs Laravel application,
+route, configuration, database, resource, and test files, plus React source,
+public assets, the HTML entry point, and Vite config. Changes to dependency
+manifests or lockfiles rebuild the affected service. Apply new migrations
+explicitly with `docker compose exec backend php artisan migrate`. After
+editing a Dockerfile or files outside the watch rules, run
+`docker compose up --build -d --wait`.
+
+Compose uses its own database and configuration. It leaves the native
+PostgreSQL service and `backend/.env` in place. To browse the Compose
+development database in PhpStorm, add a separate data source with host
+`127.0.0.1`, port `5433`, database and user `eneba_marketplace`, and the local
+password in `compose.yaml`.
+
+## Native development
 
 Use two PowerShell terminals from the repository root.
 
@@ -30,10 +71,14 @@ In the frontend terminal, install from the npm lockfile and start Vite.
 ```powershell
 Set-Location frontend
 npm.cmd ci
+$env:API_PROXY_TARGET = 'http://127.0.0.1:8000'
 npm.cmd run dev
 ```
 
-Open the URL Vite prints, usually http://localhost:5173.
+Open http://localhost:5173 and make API requests through that origin. In
+`backend/.env`, add `SANCTUM_STATEFUL_DOMAINS=localhost:5173` for cookie-based
+authentication through Vite. Restart Laravel if you change its environment.
+If Vite uses another port, use that port in the setting and in your browser.
 
 ## Session authentication
 
@@ -41,6 +86,10 @@ Use the same origin for the browser and Laravel in production. Set
 `APP_URL` to the public HTTPS origin and `SESSION_SECURE_COOKIE=true`.
 When testing locally on a different first-party host or port, add that
 host and port to `SANCTUM_STATEFUL_DOMAINS`.
+
+React owns the browser pages at `GET /login` and `GET /register`. Vite
+forwards `POST /login` and `POST /register` to Laravel on the same origin.
+Production routing should keep the same method split.
 
 With native Fetch, send `Accept: application/json` and use same-origin
 credentials. First call `GET /sanctum/csrf-cookie`. For each POST, read
@@ -97,4 +146,18 @@ Run `composer test` from `backend/` and `npm.cmd run lint` and `npm.cmd run buil
 
 Use database-free PHPUnit tests with mocks where appropriate. The Laravel test base class disables all database connections before service providers boot, so an accidental database call fails before it can connect. PHPUnit uses a separate configuration cache path from the development app.
 
-Use the local PostgreSQL development database and the demo data above for manual testing. Revisit automated database integration tests as needed.
+To run the same database-free suite in Docker, use
+`docker compose run --build --rm --no-deps backend composer test`.
+
+The opt-in test stack runs a PostgreSQL connectivity and identity check. The
+integration tests will use this stack when they are added.
+
+```powershell
+docker compose -f compose.test.yaml run --build --rm tests
+docker compose -f compose.test.yaml down
+```
+
+The test runner and PostgreSQL use a private internal network, dedicated
+credentials, and no published ports. The database is in memory and is discarded
+when its container stops. Use the development database and demo data for manual
+testing.

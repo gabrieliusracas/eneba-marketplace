@@ -1,0 +1,34 @@
+name: eneba-marketplace-test
+
+services:
+  tests:
+    build: ./backend
+    command: ["php", "docker/check-test-database.php"]
+    environment:
+      TEST_DB_HOST: test-db
+      TEST_DB_DATABASE: eneba_marketplace_test
+      TEST_DB_USERNAME: eneba_marketplace_test
+      TEST_DB_PASSWORD: compose-test-only
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  test-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: eneba_marketplace_test
+      POSTGRES_USER: eneba_marketplace_test
+      POSTGRES_PASSWORD: compose-test-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eneba_marketplace_test", "-d", "eneba_marketplace_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+networks:
+  default:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

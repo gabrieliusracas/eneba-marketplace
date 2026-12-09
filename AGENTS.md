@@ -13,8 +13,8 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 - Single Git repository with `backend/` and `frontend/` directories; conventional Laravel application with clear business boundaries (lightweight modular monolith).
 - The backend uses PHP 8.4.28, Composer 2.9.2, Laravel 13.45.0, Sanctum 4.5.0, and Eloquent. The frontend scaffold uses React 19.3.1, TypeScript 7.0.2, and Vite 8.4.1. Tailwind CSS and React Router are planned. Use native Fetch, local state, and React Context where sufficient. The lockfiles record exact package versions.
 - The REST API returns JSON. The backend owns validation and authorization. `CheckoutAction` handles purchase allocation and persistence.
-- Local development uses PostgreSQL 17, Windows, and PhpStorm. Prefer same-origin production deployment for Sanctum session authentication. Hosting is pending. Validate public deployment and `pg_trgm` support early.
-- Use PHPUnit for database-free unit tests with mocks where appropriate and smoke tests that boot Laravel without database access. Use one local PostgreSQL development database with realistic seed data for manual testing. Reconsider automated database integration tests later if needed.
+- Local development uses Windows and PhpStorm. Docker Compose runs Laravel, Vite, and PostgreSQL 17 alongside the native workflow. Vite proxies the API and Sanctum through the browser origin. Keep Compose initialization explicit and preserve the native database and environment. Prefer same-origin production deployment for Sanctum. Hosting is pending. Validate public deployment and `pg_trgm` support early.
+- Keep `composer test` database-free. Run PostgreSQL integration tests only through the opt-in `compose.test.yaml` stack. Its runner and disposable database use an isolated internal network, dedicated credentials, and no published ports. Before any test migration or reset, verify the expected database and login. The stack currently provides a connectivity check. Integration cases are a separate milestone.
 
 ## Database design
 
@@ -29,7 +29,7 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 - In one PostgreSQL `READ COMMITTED` transaction, lock the buyer's user row with `FOR UPDATE` before looking up the order by `(user_id, idempotency_key)`. This serializes checkout attempts for the same buyer, including carts with disjoint offers. Compare offer IDs, quantities, and expected unit prices against stored order items and their keys, independent of payload order. An exact replay returns the original order even after business limits change. A changed payload returns `409 idempotency_key_reused`.
 - For a new purchase, lock all requested offer rows with `FOR UPDATE` in ascending ID order, then evaluate the locked offers' prices and query available keys in fresh statements. All inventory allocation follows this lock order. Calculate the total on the server and write the completed order and its allocations atomically. Reject price or stock changes for reconfirmation and roll back on failure.
 - The unique constraint on `order_items.digital_key_id` is the final double-sale safeguard. Return keys only after commit and only to the authenticated order owner.
-- Verify checkout manually against PostgreSQL, including concurrency using independent connections and overlapping transactions, rollback, insufficient stock, price manipulation, duplicate requests and authorization. Revisit automated database integration tests if needed.
+- Verify checkout against PostgreSQL, including concurrency using independent connections and overlapping transactions, rollback, insufficient stock, price manipulation, duplicate requests and authorization. Add permanent coverage for the highest-risk cases in the opt-in suite.
 
 ## Working agreement
 
@@ -46,10 +46,11 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 
 - Give page reads distinct loading, empty, error, and success states. Keep existing results visible during refresh when practical. Preserve user input on failure and show pending feedback on the control that submitted the request.
 - Use client validation for immediate feedback and server validation as the final authority. Show field errors beside inputs and form-wide errors near submission. Use HTTP status, stable codes, and structured fields to choose recovery actions. Treat message text as display copy.
-- Use public `GET /api/settings` for customer-facing limits and defaults. Cache settings in memory and refresh when validation indicates they may be stale. The endpoint exposes an explicit allowlist of cart, checkout, catalog, and registration settings.
+- React owns the `/login` and `/register` pages. Serve GET and HEAD through the SPA in development and production, and route POST on those paths to Laravel. Continue to route `POST /logout` and Sanctum endpoints to Laravel. Keep browser requests same-origin.
+- Use public `GET /api/settings` for customer-facing limits and defaults. Cache settings in memory and refresh when validation indicates they may be stale. The endpoint exposes an explicit allowlist of cart, checkout, catalog, registration, and order history settings. Use `order_history.default_per_page`, `order_history.max_per_page`, and `order_history.max_page` for order history pagination.
 - Persist guest cart offer IDs and quantities in local storage and carry the cart through sign-in. Refresh prices and stock through cart preview before confirming checkout. Let shoppers remove unavailable lines, reduce quantities, and explicitly confirm changed prices.
 - Generate one UUID per confirmed checkout and capture the exact submitted items and expected prices. Disable duplicate submission while the request is pending. After an ambiguous response, retry the same payload and `Idempotency-Key` under the same account. Session storage can retain a pending attempt across reloads. Treat both `200` and `201` as success and reconcile the purchased items with the local cart. After a definitive cart conflict, refresh and reconfirm with a fresh key. Keep delivered keys out of browser storage.
 
 ## Current milestone
 
-Review the API error contract, public settings, and checkout replay. Frontend feature work, protected order history, and deployment belong to separately approved milestones.
+Set up and verify Docker Compose for development, reviewer setup, and isolated PostgreSQL testing. Integration regression tests, backend follow-up fixes, API documentation, frontend features, and public deployment are separate milestones.
