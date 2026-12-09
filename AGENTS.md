@@ -53,7 +53,7 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 
 ### Visual reference and responsive design
 
-`docs/frontend-design-reference.md` is planned as the primary reference for frontend visual conventions. It has yet to be created. Record verified design properties, component specifications, responsive behavior, source URLs, and intentional deviations from Eneba there. Once it exists, consult and reuse its findings before inspecting the reference site again. Keep detailed measurements in the design reference.
+`docs/frontend-design-reference.md` is the primary reference for frontend visual conventions. It records the approved Stage C findings and proposed conventions for the shared storefront. Consult and reuse its findings before inspecting the reference site again. Expand it as individual pages are analyzed and implemented, recording verified measurements, component specifications, responsive behavior, source URLs, and intentional deviations from Eneba.
 
 Build every page and shared component responsively from the start. Prefer mobile-first CSS and fluid layouts where appropriate. Choose breakpoints from observed layout transitions and use Tailwind defaults only where they fit.
 
@@ -83,4 +83,4 @@ Evaluate frontend work for consistency with the approved visual reference, respo
 
 ## Current milestone
 
-Review the frontend development guidelines after Stage A browser tooling verification. Visual discovery, frontend implementation, and public deployment remain separate milestones.
+Stage C — Global Visual Discovery is complete and approved. Frontend Foundation is the next milestone and begins when explicitly requested. Page-specific discovery and public deployment remain separate milestones.
