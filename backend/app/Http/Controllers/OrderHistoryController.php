@@ -20,8 +20,7 @@ class OrderHistoryController extends Controller
             ->paginate($pagination['per_page'] ?? config('marketplace.order_history.default_per_page'))
             ->appends($pagination);
 
-        return OrderSummaryResource::collection($orders)->response()
-            ->header('Cache-Control', 'private, no-store');
+        return OrderSummaryResource::collection($orders)->response();
     }
 
     public function show(Request $request, string $order): JsonResponse
@@ -35,7 +34,6 @@ class OrderHistoryController extends Controller
             'items.digitalKey.offer.product',
         ]);
 
-        return (new OrderDetailsResource($order))->response()
-            ->header('Cache-Control', 'private, no-store');
+        return (new OrderDetailsResource($order))->response();
     }
 }

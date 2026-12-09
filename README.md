@@ -149,15 +149,21 @@ Use database-free PHPUnit tests with mocks where appropriate. The Laravel test b
 To run the same database-free suite in Docker, use
 `docker compose run --build --rm --no-deps backend composer test`.
 
-The opt-in test stack runs a PostgreSQL connectivity and identity check. The
-integration tests will use this stack when they are added.
+Run the opt-in PostgreSQL suite from the repository root in PowerShell. It covers
+registration, session authentication, cache headers, order ownership, checkout,
+idempotency, concurrent purchases, and rollback.
 
 ```powershell
-docker compose -f compose.test.yaml run --build --rm tests
-docker compose -f compose.test.yaml down
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-postgres.ps1
 ```
 
-The test runner and PostgreSQL use a private internal network, dedicated
-credentials, and no published ports. The database is in memory and is discarded
-when its container stops. Use the development database and demo data for manual
-testing.
+The execution policy flag applies to this PowerShell process. To select a test,
+append PHPUnit arguments such as `--filter AccountTest`. Each run uses a separate
+Compose project and tears it down in a `finally` block, including after a test
+failure. The runner and disposable PostgreSQL 17 database use a private internal
+network, dedicated credentials, and no published ports. The suite checks the
+live database and login before migrations and fixture cleanup, and checkout
+workers verify their own connections before making requests.
+
+Use the development database and demo data for browser testing. See the
+[API reference](docs/api.md) for the frontend contract.

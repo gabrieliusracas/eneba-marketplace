@@ -28,7 +28,6 @@ class CheckoutController extends Controller
         ]);
 
         return (new OrderDetailsResource($order))->response()
-            ->setStatusCode($order->wasRecentlyCreated ? 201 : 200)
-            ->header('Cache-Control', 'private, no-store');
+            ->setStatusCode($order->wasRecentlyCreated ? 201 : 200);
     }
 }

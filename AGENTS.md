@@ -14,7 +14,7 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 - The backend uses PHP 8.4.28, Composer 2.9.2, Laravel 13.45.0, Sanctum 4.5.0, and Eloquent. The frontend scaffold uses React 19.3.1, TypeScript 7.0.2, and Vite 8.4.1. Tailwind CSS and React Router are planned. Use native Fetch, local state, and React Context where sufficient. The lockfiles record exact package versions.
 - The REST API returns JSON. The backend owns validation and authorization. `CheckoutAction` handles purchase allocation and persistence.
 - Local development uses Windows and PhpStorm. Docker Compose runs Laravel, Vite, and PostgreSQL 17 alongside the native workflow. Vite proxies the API and Sanctum through the browser origin. Keep Compose initialization explicit and preserve the native database and environment. Prefer same-origin production deployment for Sanctum. Hosting is pending. Validate public deployment and `pg_trgm` support early.
-- Keep `composer test` database-free. Run PostgreSQL integration tests only through the opt-in `compose.test.yaml` stack. Its runner and disposable database use an isolated internal network, dedicated credentials, and no published ports. Before any test migration or reset, verify the expected database and login. The stack currently provides a connectivity check. Integration cases are a separate milestone.
+- Keep `composer test` database-free. Run PostgreSQL integration tests with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-postgres.ps1` from the repository root. The script runs the opt-in `compose.test.yaml` stack in a separate project and tears it down on success or failure. Its runner and disposable PostgreSQL 17 database use an isolated internal network, dedicated credentials, and no published ports. Verify the live database, login, and effective role before migrations and fixture cleanup and on each checkout subprocess connection.
 
 ## Database design
 
@@ -53,4 +53,4 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 
 ## Current milestone
 
-Set up and verify Docker Compose for development, reviewer setup, and isolated PostgreSQL testing. Integration regression tests, backend follow-up fixes, API documentation, frontend features, and public deployment are separate milestones.
+Review the backend audit follow-up, including the registration fix, account response cache policy, permanent PostgreSQL regression suite, and `docs/api.md` frontend reference. Frontend features and public deployment remain separate milestones.

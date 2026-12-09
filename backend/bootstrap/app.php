@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureGuest;
+use App\Http\Middleware\PreventAccountCaching;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(PreventAccountCaching::class);
         $middleware->statefulApi();
         $middleware->redirectGuestsTo(fn () => null);
         $middleware->prependToPriorityList(ThrottleRequests::class, EnsureGuest::class);

@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -17,6 +18,7 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): JsonResponse
     {
         $attributes = $request->validated();
+        $attributes['password'] = Hash::make($attributes['password']);
 
         try {
             $user = User::create($attributes);

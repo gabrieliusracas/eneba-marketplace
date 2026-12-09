@@ -3,8 +3,12 @@ name: eneba-marketplace-test
 services:
   tests:
     build: ./backend
-    command: ["php", "docker/check-test-database.php"]
+    entrypoint: ["php", "vendor/bin/phpunit", "-c", "phpunit.postgres.xml"]
+    command: []
+    image: eneba-marketplace-postgres-tests
     environment:
+      APP_ENV: testing
+      APP_CONFIG_CACHE: /app/bootstrap/cache/config.postgres-test.php
       TEST_DB_HOST: test-db
       TEST_DB_DATABASE: eneba_marketplace_test
       TEST_DB_USERNAME: eneba_marketplace_test
