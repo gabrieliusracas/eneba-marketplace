@@ -51,6 +51,36 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 - Persist guest cart offer IDs and quantities in local storage and carry the cart through sign-in. Refresh prices and stock through cart preview before confirming checkout. Let shoppers remove unavailable lines, reduce quantities, and explicitly confirm changed prices.
 - Generate one UUID per confirmed checkout and capture the exact submitted items and expected prices. Disable duplicate submission while the request is pending. After an ambiguous response, retry the same payload and `Idempotency-Key` under the same account. Session storage can retain a pending attempt across reloads. Treat both `200` and `201` as success and reconcile the purchased items with the local cart. After a definitive cart conflict, refresh and reconfirm with a fresh key. Keep delivered keys out of browser storage.
 
+### Visual reference and responsive design
+
+`docs/frontend-design-reference.md` is planned as the primary reference for frontend visual conventions. It has yet to be created. Record verified design properties, component specifications, responsive behavior, source URLs, and intentional deviations from Eneba there. Once it exists, consult and reuse its findings before inspecting the reference site again. Keep detailed measurements in the design reference.
+
+Build every page and shared component responsively from the start. Prefer mobile-first CSS and fluid layouts where appropriate. Choose breakpoints from observed layout transitions and use Tailwind defaults only where they fit.
+
+Focus visual discovery on the desktop experience using Chrome DevTools MCP. Use Playwright MCP to verify responsive layouts and interactions across screen sizes chosen for the feature and its layout transitions or edge cases. Check navigation, product grids, filters, forms, purchasing controls, content overflow, and touch-friendly interactions where applicable.
+
+### Browser tooling
+
+Chrome DevTools MCP and Playwright MCP are configured through Codex CLI for local development. Keep both out of application runtime dependencies. Playwright Test may be introduced separately for reproducible automated frontend regression tests, subject to the working agreement for new dependencies.
+
+- Use Chrome DevTools MCP for computed CSS inspection, design token extraction, layout and element measurements, visual comparison, console and network debugging, and performance investigation.
+- Use Playwright MCP for browser navigation, interactive behavior analysis, accessibility inspection, keyboard interaction, responsive verification, and customer journey testing. Test transactional flows only against the local app or an authorized test environment.
+- Prefer targeted inspections and capture screenshots only when they provide meaningful visual evidence. Reuse documented findings, avoid full page, DOM, or stylesheet dumps and duplicate checks across tools, and stay within the milestone scope.
+- Distinguish measured values from estimates and assumptions. Report inaccessible or unverified properties explicitly. Use isolated browser sessions and close unused pages and sessions.
+- Keep credentials, session tokens, and environment secrets out of browser output and artifacts. Respect website access restrictions, avoid private Eneba APIs and copying proprietary implementation code, and do not create real accounts, place orders, or perform transactions on Eneba.
+
+### Frontend milestone workflow
+
+1. Consult the visual design reference when available and the backend API contract in `docs/api.md`.
+2. Review the requirements and propose an implementation approach. Follow the working agreement for approvals before proceeding.
+3. Implement only the agreed feature.
+4. Verify visual appearance with Chrome DevTools MCP and verify functionality and responsive interactions with Playwright MCP where appropriate.
+5. Run relevant linting, type checks, builds, and regression tests.
+6. Report implementation details, actual verification results, visual discrepancies, and unresolved issues. Support any claim of browser verification or pixel-perfect fidelity with evidence.
+7. Stop for review before the next milestone.
+
+Evaluate frontend work for consistency with the approved visual reference, responsive layout, functional correctness, accessibility, loading, empty and error states, maintainability, component reuse where it helps, and compatibility with the existing backend API. Avoid premature abstractions.
+
 ## Current milestone
 
-Review the backend audit follow-up, including the registration fix, account response cache policy, permanent PostgreSQL regression suite, and `docs/api.md` frontend reference. Frontend features and public deployment remain separate milestones.
+Review the frontend development guidelines after Stage A browser tooling verification. Visual discovery, frontend implementation, and public deployment remain separate milestones.
