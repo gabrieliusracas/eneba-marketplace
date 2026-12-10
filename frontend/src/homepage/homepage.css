@@ -14,7 +14,8 @@
 
 .homepage-campaigns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .homepage-banner {
@@ -50,6 +51,19 @@
   overflow-wrap: anywhere;
 }
 
+.homepage-banner-link,
+.homepage-banner-select {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.homepage-banner-select {
+  display: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out;
+}
+
 .homepage-banner h3 {
   font-size: clamp(1.25rem, 3vw, 2rem);
   font-weight: 800;
@@ -61,33 +75,19 @@
   color: var(--color-navigation);
 }
 
-.homepage-campaign-selectors {
-  display: none;
-}
-
-.homepage-campaign-panel {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-}
-
-.homepage-campaign-panel > div {
-  display: grid;
-}
-
 @media (width < 768px) {
-  .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner {
+  .homepage-campaigns[data-multiple="true"] .homepage-banner {
     height: auto;
     min-height: var(--control-size);
     aspect-ratio: 1 / 2;
     padding: clamp(8px, 2vw, 14px);
   }
 
-  .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner h3 {
+  .homepage-campaigns[data-multiple="true"] .homepage-banner h3 {
     font-size: clamp(0.75rem, 2.4vw, 1.125rem);
   }
 
-  .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner p,
+  .homepage-campaigns[data-multiple="true"] .homepage-banner p,
   .homepage-rail > li:nth-child(n+11) {
     display: none;
   }
@@ -100,22 +100,6 @@
   gap: 6px;
   max-width: 464px;
   margin-inline: auto;
-}
-
-.homepage-campaign-selectors button {
-  display: flex;
-  align-items: center;
-  min-height: var(--control-size);
-  padding: 8px 12px;
-  background: #251254;
-  font-size: 0.875rem;
-  font-weight: 700;
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-
-.homepage-campaign-selectors button[aria-pressed="true"] {
-  background: #35206e;
 }
 
 .homepage-section-link {
@@ -152,8 +136,8 @@
 .homepage-shortcut:hover span { text-decoration: underline; }
 
 @media (hover: hover) {
-  .homepage-campaign-selectors button[aria-pressed="false"]:hover {
-    box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 12%);
+  .homepage-banner-select:hover {
+    background-color: rgb(0 0 0 / 25%);
   }
 }
 
@@ -206,41 +190,43 @@
 }
 
 @media (min-width: 768px) {
-  .homepage-campaigns:has(.homepage-campaign-selectors) {
-    --campaign-selectors-width: min(36%, 520px);
-    grid-template-columns: minmax(0, 1fr) var(--campaign-selectors-width);
+  .homepage-campaigns {
+    display: flex;
+    height: max(285px, 20vw);
   }
 
-  .homepage-campaign-panel {
-    grid-area: 1 / 1 / 2 / -1;
+  .homepage-banner {
+    flex: 0 1 max(142px, 10%);
+    min-width: 0;
+    min-height: 0;
+    padding: 12px;
+    overflow: hidden;
+    transition: flex-grow 250ms ease-in-out;
   }
 
-  .homepage-campaign-panel > [data-active="false"] {
+  .homepage-banner[data-active="true"] {
+    flex-grow: 1;
+    padding: clamp(16px, 3vw, 40px);
+  }
+
+  .homepage-banner-image {
+    object-position: center top;
+  }
+
+  .homepage-banner[data-active="false"]::before {
+    background: linear-gradient(0deg, rgb(20 9 46 / 90%), rgb(20 9 46 / 12%) 62%);
+  }
+
+  .homepage-banner[data-active="false"] h3 {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .homepage-banner[data-active="false"] :is(p, .homepage-banner-link) {
     display: none;
   }
 
-  .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner {
-    padding-inline-end: calc(var(--campaign-selectors-width) + clamp(16px, 3vw, 40px));
-  }
-
-  .homepage-campaign-selectors {
-    display: grid;
-    position: relative;
-    grid-area: 1 / 2;
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-  }
-
-  .homepage-campaign-selectors button {
-    align-items: flex-end;
-    padding: 14px 10px;
-    background: linear-gradient(160deg, rgb(67 37 139 / 90%), rgb(37 18 84 / 94%));
-  }
-
-  .homepage-campaign-selectors button[aria-pressed="true"] {
-    background: linear-gradient(160deg, rgb(89 55 165 / 90%), rgb(53 32 110 / 94%));
-  }
+  .homepage-banner-select { display: block; }
 
   .homepage-shortcut {
     gap: 8px;
@@ -291,5 +277,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .homepage-banner,
+  .homepage-banner-select { transition: none; }
   .product-grid.homepage-rail { scroll-behavior: auto; }
 }

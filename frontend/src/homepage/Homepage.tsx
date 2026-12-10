@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Gamepad, Gamepad2, Monitor, Tablet, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { request, type Resource } from '../api/client'
@@ -66,55 +66,59 @@ function HomepageLink({ destination, className, icon: Icon }: {
     : <span className={className}>{content}</span>
 }
 
-function FeaturedBanner({ banner, active }: { banner: Banner; active: boolean }) {
+function CampaignPanel({ banner, active, onSelect }: {
+  banner: Banner
+  active: boolean
+  onSelect: () => void
+}) {
   const destination = webDestination(banner.target_url)
-  const content = (
-    <>
+  const titleId = useId()
+  const linkRef = useRef<HTMLAnchorElement>(null)
+
+  return (
+    <div className="homepage-banner" data-active={active}>
       {banner.image_url.trim() && (
         <img key={banner.image_url} className="homepage-banner-image" src={banner.image_url}
           alt="" loading={active ? 'eager' : 'lazy'} decoding="async"
           onError={(event) => { event.currentTarget.hidden = true }} />
       )}
       <div className="homepage-banner-copy">
-        <h3>{banner.title}</h3>
+        <h3 id={titleId}>{banner.title}</h3>
         {banner.subtitle && <p>{banner.subtitle}</p>}
       </div>
-    </>
-  )
-
-  return destination
-    ? <Link to={destination} className="homepage-banner ui-focus-inset">{content}</Link>
-    : <div className="homepage-banner">{content}</div>
-}
-
-function Campaigns({ banners, headingId }: { banners: Banner[]; headingId: string }) {
-  const [selectedId, setSelectedId] = useState<number>()
-  const active = banners.find((banner) => banner.id === selectedId) ?? banners[0]
-  if (!active) return null
-
-  return (
-    <div className="homepage-campaigns">
-      <div className="homepage-campaign-panel" aria-live="polite">
-        {banners.map((banner) => (
-          <div key={banner.id} data-active={banner.id === active.id}>
-            <FeaturedBanner banner={banner} active={banner.id === active.id} />
-          </div>
-        ))}
-      </div>
-      {banners.length > 1 && (
-        <div className="homepage-campaign-selectors" role="group" aria-labelledby={headingId}>
-          {banners.map((banner) => (
-            <button type="button" className="ui-focus-inset" key={banner.id} aria-pressed={banner.id === active.id}
-              onClick={() => setSelectedId(banner.id)}>{banner.title}</button>
-          ))}
-        </div>
+      {destination && (
+        <Link ref={linkRef} to={destination} className="homepage-banner-link ui-focus-inset"
+          aria-labelledby={titleId} />
+      )}
+      {!active && (
+        <button type="button" className="homepage-banner-select ui-focus-inset"
+          aria-labelledby={titleId} onClick={(event) => {
+            onSelect()
+            // Keyboard activation replaces the selector with the destination link.
+            if (event.detail === 0) requestAnimationFrame(() => linkRef.current?.focus())
+          }} />
       )}
     </div>
   )
 }
 
+function Campaigns({ banners }: { banners: Banner[] }) {
+  const [selectedId, setSelectedId] = useState<number>()
+  const active = banners.find((banner) => banner.id === selectedId) ?? banners[0]
+  if (!active) return null
+
+  return (
+    <div className="homepage-campaigns" data-multiple={banners.length > 1}>
+      {banners.map((banner) => (
+        <CampaignPanel key={banner.id} banner={banner} active={banner.id === active.id}
+          onSelect={() => setSelectedId(banner.id)} />
+      ))}
+    </div>
+  )
+}
+
 function SectionContent({ block, headingId }: { block: HomepageBlock; headingId: string }) {
-  if (block.type === 'banner_list') return <Campaigns banners={block.items} headingId={headingId} />
+  if (block.type === 'banner_list') return <Campaigns banners={block.items} />
 
   if (block.type === 'shortcut_list') {
     return (
