@@ -68,7 +68,9 @@ Chrome DevTools MCP and Playwright MCP are configured through Codex CLI for loca
 - Use Chrome DevTools MCP for computed CSS inspection, design token extraction, layout and element measurements, visual comparison, console and network debugging, and performance investigation.
 - Use Playwright MCP for browser navigation, interactive behavior analysis, accessibility inspection, keyboard interaction, responsive verification, and customer journey testing. Test transactional flows only against the local app or an authorized test environment.
 - Prefer targeted inspections and capture screenshots only when they provide meaningful visual evidence. Reuse documented findings, avoid full page, DOM, or stylesheet dumps and duplicate checks across tools, and stay within the milestone scope.
-- Distinguish measured values from estimates and assumptions. Report inaccessible or unverified properties explicitly. Use isolated browser sessions and close unused pages and sessions.
+- Distinguish measured values from estimates and assumptions. Report inaccessible or unverified properties explicitly.
+- Launch browser tools only for checks that need them. Reuse the initial Chrome DevTools tab in its isolated browser profile. Open a separate context only when the check requires independent cookies or storage.
+- After verification, close any Playwright contexts you created, then call `browser_close`. Close DevTools test pages with `close_page` and use the normal window close action for any remaining Chrome windows whose MCP ownership you have verified. Never close personal browser windows. Leave any window open if its ownership is uncertain.
 - Keep credentials, session tokens, and environment secrets out of browser output and artifacts. Respect website access restrictions, avoid private Eneba APIs and copying proprietary implementation code, and do not create real accounts, place orders, or perform transactions on Eneba.
 
 ### Frontend milestone workflow
