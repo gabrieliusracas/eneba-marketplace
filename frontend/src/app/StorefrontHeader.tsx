@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { Menu, Search, ShoppingCart, X } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useCart } from '../cart/cart'
+import { HeaderAccount } from '../auth/HeaderAccount'
+import { authUrl } from '../auth/authNavigation'
 import { useSession } from './session'
 import { useSettings } from './settings'
 import { platformLabels } from '../products/catalogProduct'
@@ -11,17 +13,18 @@ import { searchUrl, useSearchSuggestions } from './useSearchSuggestions'
 const platforms = Object.entries(platformLabels)
 
 export function StorefrontHeader() {
-  const { pathname } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const [params] = useSearchParams()
   const submittedQuery = pathname === '/catalog' ? params.get('q') ?? '' : ''
-  return <Header key={pathname} submittedQuery={submittedQuery} />
+  const destination = /^\/(login|register)\/?$/i.test(pathname) ? params.get('returnTo') ?? '/' : pathname + search + hash
+  return <Header key={pathname} submittedQuery={submittedQuery} destination={destination} />
 }
 
-function Header({ submittedQuery }: { submittedQuery: string }) {
+function Header({ submittedQuery, destination }: { submittedQuery: string; destination: string }) {
   const navigate = useNavigate()
   const { items } = useCart()
   const cartCount = items.reduce((count, item) => count + item.quantity, 0)
-  const { session, refresh: refreshSession } = useSession()
+  const { session } = useSession()
   const { settings, pending, failed, refresh } = useSettings()
   const [query, setQuery] = useState(submittedQuery)
   const [previousQuery, setPreviousQuery] = useState(submittedQuery)
@@ -149,25 +152,10 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
           <ShoppingCart aria-hidden="true" />
           {cartCount > 0 && <span className="header-cart-count" aria-hidden="true">{cartCount}</span>}
         </Link>
-        <div className="account">
-          {session.status === 'guest' && <>
-            <Link to="/login" className="header-action ui-hover sign-in" aria-label="Sign in">
-              <UserRound aria-hidden="true" /><span>Sign in</span>
-            </Link>
-            <Link to="/register" className="header-action ui-hover desktop-register">Register</Link>
-          </>}
-          {session.status === 'authenticated' &&
-            <span className="header-action ui-hover account-name" aria-label={'Signed in as ' + session.account.name}>
-              <UserRound aria-hidden="true" /><span>{session.account.name}</span>
-            </span>}
-          {session.status === 'loading' && <span className="header-action ui-hover" role="status">
-            <UserRound aria-hidden="true" /><span className="sr-only">Checking account</span>
-          </span>}
-          {session.status === 'error' && <button className="header-action ui-hover sign-in" type="button"
-            aria-label="Retry account check" onClick={refreshSession}>
-            <UserRound aria-hidden="true" /><span>Retry account</span>
-          </button>}
-        </div>
+        <HeaderAccount destination={destination} onOpen={() => {
+          setPanel(null)
+          closeSuggestions()
+        }} />
       </div>
       <nav id="storefront-navigation" className="storefront-nav" aria-label="Storefront">
         <div className="storefront-container nav-links">
@@ -175,7 +163,7 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
           {platforms.map(([platform, label]) => (
             <Link key={platform} className="ui-hover" to={'/catalog?platform=' + platform}>{label}</Link>
           ))}
-          {session.status === 'guest' && <Link className="compact-register ui-hover" to="/register">Register</Link>}
+          {session.status === 'guest' && <Link className="compact-register ui-hover" to={authUrl('/register', destination)}>Register</Link>}
         </div>
       </nav>
     </header>

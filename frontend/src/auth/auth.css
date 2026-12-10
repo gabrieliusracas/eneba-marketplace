@@ -1,0 +1,21 @@
+.auth-panel {
+  max-width: 440px;
+  margin-inline: auto;
+  padding: clamp(16px, 5vw, 32px);
+  background: var(--color-panel-raised);
+}
+
+.auth-panel .ui-field { min-height: 48px; }
+
+.auth-password-field { position: relative; }
+
+.auth-password-field .ui-field {
+  padding-inline-end: calc(var(--control-size) + var(--spacing) * 2);
+}
+
+.auth-password-field .ui-button {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  width: var(--control-size);
+}

@@ -6,7 +6,12 @@ export type Session =
   | { status: 'loading' | 'guest' | 'error' }
   | { status: 'authenticated'; account: Account }
 
-export const SessionContext = createContext<{ session: Session; refresh: () => void } | null>(null)
+export const SessionContext = createContext<{
+  session: Session
+  refresh: () => void
+  authenticating: boolean
+  authenticate: (path: '/login' | '/register', body: object) => Promise<void>
+} | null>(null)
 
 export function useSession() {
   const context = useContext(SessionContext)

@@ -21,6 +21,8 @@ export class ApiError extends Error {
 
 export type Resource<T> = { data: T }
 
+export const sessionRejectedEvent = 'marketplace:session-rejected'
+
 export async function request<T>(
   path: string,
   { body, headers, ...options }: Omit<RequestInit, 'body'> & { body?: unknown } = {},
@@ -45,6 +47,9 @@ export async function request<T>(
   if (!response.ok) {
     const payload: unknown = isJson ? await response.json().catch(() => undefined) : undefined
     const problem = payload && typeof payload === 'object' ? payload as ApiProblem : {}
+    if (response.status === 401 && problem.code === 'unauthenticated' && url.pathname !== '/api/user') {
+      window.dispatchEvent(new Event(sessionRejectedEvent))
+    }
     throw new ApiError(response.status, problem, response.headers.get('Retry-After'))
   }
   if (response.status === 204) return undefined as T
