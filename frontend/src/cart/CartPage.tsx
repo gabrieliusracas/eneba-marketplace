@@ -1,25 +1,39 @@
 import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
+import { useSession } from '../app/session'
+import { attemptStorage, readAttempt } from '../checkout/checkout'
 import { ProductCover } from '../products/ProductCard'
 import { formatEuro, platformLabels, regionLabels } from '../products/catalogProduct'
 import { useCart } from './cart'
 import { useCartPreview } from './useCartPreview'
+import { CheckoutSteps } from './CheckoutSteps'
 
 export function CartPage() {
+  const { session } = useSession()
   const { items, busy, prices, setQuantity, acceptPrice } = useCart()
   const { preview, previousLines, waiting, failed, blockedLimits, maxQuantity, retry } = useCartPreview(true)
   const heading = useRef<HTMLHeadingElement>(null)
   const total = preview?.total_minor
   const itemCount = items.reduce((count, item) => count + item.quantity, 0)
+  let canResume = false
+  if (!items.length && session.status === 'authenticated') {
+    try {
+      canResume = readAttempt(attemptStorage(session.account.id)) !== null
+    } catch {
+      canResume = true
+    }
+  }
 
   return (
     <div className="cart-page">
+      <CheckoutSteps current="Cart" />
       {items.length === 0 ? (
         <div className="grid justify-items-center gap-3 py-12 text-center">
           <ShoppingCart size={36} aria-hidden="true" />
           <h1 className="text-2xl font-bold" tabIndex={-1} ref={heading}>Your cart is empty</h1>
-          <Link className="ui-button ui-button-primary px-4 font-bold" to="/catalog">Browse games</Link>
+          {canResume && <Link className="ui-button ui-button-primary px-4 font-bold" to="/checkout">Resume checkout</Link>}
+          <Link className={`ui-button ${canResume ? 'ui-button-secondary' : 'ui-button-primary'} px-4 font-bold`} to="/catalog">Browse games</Link>
         </div>
       ) : (
         <div className="cart-layout">
@@ -122,7 +136,8 @@ export function CartPage() {
             {preview?.checkout_blocked_reason === 'cart_changed' && (
               <p className="mt-3 text-sm text-navigation">Adjust the affected offers to calculate your total.</p>
             )}
-            <Link className="ui-button ui-button-secondary mt-4 w-full font-bold" to="/catalog">Continue shopping</Link>
+            <Link className="ui-button ui-button-primary mt-4 w-full font-bold" to="/checkout">Proceed to checkout</Link>
+            <Link className="ui-button ui-button-secondary mt-2 w-full font-bold" to="/catalog">Continue shopping</Link>
           </aside>
         </div>
       )}

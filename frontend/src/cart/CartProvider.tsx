@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { ApiError } from '../api/client'
 import { useSettings } from '../app/settings'
 import { formatEuro } from '../products/catalogProduct'
@@ -9,19 +9,54 @@ import './cart.css'
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { settings, refresh } = useSettings()
-  const [items, setItems] = useState(readCart)
+  const [cart, setCart] = useState(readCart)
+  const currentCart = useRef(cart)
+  const { items } = cart
   const [prices, setPrices] = useState(new Map<number, number>())
   const [busy, setBusy] = useState(false)
   const adding = useRef(false)
   const [notice, setNotice] = useState<{ message: string; success?: boolean }>()
 
-  useEffect(() => {
+  function saveCart(next: typeof cart, requireStorage = false) {
     try {
-      localStorage.setItem(cartStorageKey, JSON.stringify(items))
-    } catch {
-      // The cart remains usable in memory if browser storage is blocked.
+      localStorage.setItem(cartStorageKey, JSON.stringify(next))
+    } catch (error) {
+      if (requireStorage) throw error
     }
-  }, [items])
+    currentCart.current = next
+    setCart(next)
+  }
+
+  function recordPurchase(accountId: number, key: string, submitted: typeof items) {
+    const current = currentCart.current
+    const claimed = submitted.map(({ offer_id, quantity }) => ({ offer_id, quantity }))
+    saveCart({ ...current, claims: { ...current.claims, [accountId]: { key, items: claimed } } }, true)
+  }
+
+  function subtract(lines: typeof items, quantities: ReadonlyMap<number, number>) {
+    return lines.map((item) => ({
+      ...item, quantity: item.quantity - (quantities.get(item.offer_id) ?? 0),
+    })).filter((item) => item.quantity > 0)
+  }
+
+  function reduceClaims(claims: typeof cart.claims, quantities: ReadonlyMap<number, number>) {
+    return Object.fromEntries(Object.entries(claims).map(([id, claim]) =>
+      [id, { ...claim, items: subtract(claim.items, quantities) }]))
+  }
+
+  function finishPurchase(accountId: number, key: string, purchased: boolean) {
+    const current = currentCart.current
+    const claim = current.claims[accountId]
+    if (claim?.key !== key) return
+    const claims = { ...current.claims }
+    delete claims[accountId]
+    const quantities = new Map(purchased ? claim.items.map((item) => [item.offer_id, item.quantity]) : [])
+    const remaining = purchased ? subtract(current.items, quantities) : current.items
+    // Removing the claim and subtracting the units in one write makes cleanup safe to repeat.
+    saveCart({ items: remaining, claims: purchased ? reduceClaims(claims, quantities) : claims }, true)
+    setPrices((previous) => new Map([...previous].filter(([id]) =>
+      remaining.some((item) => item.offer_id === id))))
+  }
 
   const rememberPrices = useCallback((lines: CartLine[]) => {
     setPrices((current) => {
@@ -41,19 +76,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   function setQuantity(offerId: number, quantity: number) {
     if (adding.current || !Number.isSafeInteger(quantity) || quantity < 0) return
-    setItems((current) => {
-      const existing = current.find((item) => item.offer_id === offerId)
-      if (!existing || quantity === existing.quantity) return current
-      if (quantity === 0) return current.filter((item) => item !== existing)
-
-      const next = current.map((item) => item === existing ? { ...item, quantity } : item)
-      if (quantity > existing.quantity && (
-        !settings || next.length > settings.cart.max_offers ||
-        next.some((item) => item.quantity > settings.cart.max_keys_per_offer)
-      )) return current
-
-      return next
-    })
+    const current = currentCart.current
+    const existing = current.items.find((item) => item.offer_id === offerId)
+    if (!existing || quantity === existing.quantity) return
+    const next = quantity === 0
+      ? current.items.filter((item) => item !== existing)
+      : current.items.map((item) => item === existing ? { ...item, quantity } : item)
+    if (quantity > existing.quantity && (
+      !settings || next.length > settings.cart.max_offers ||
+      next.some((item) => item.quantity > settings.cart.max_keys_per_offer)
+    )) return
+    // Decreases consume the units already in the cart before units added later.
+    const claims = quantity < existing.quantity
+      ? reduceClaims(current.claims, new Map([[offerId, existing.quantity - quantity]]))
+      : current.claims
+    saveCart({ items: next, claims })
     if (quantity === 0) {
       setPrices((current) => {
         const updated = new Map(current)
@@ -81,6 +118,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      const { items } = currentCart.current
       const existing = items.find((item) => item.offer_id === offerId)
       const quantity = (existing?.quantity ?? 0) + 1
       const next = existing
@@ -113,7 +151,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       // The cart page may have established a baseline while the add was pending.
       setPrices((current) => current.has(offerId) ? current : new Map(current).set(offerId, shownPrice))
-      setItems(next)
+      const current = currentCart.current
+      const currentItem = current.items.find((item) => item.offer_id === offerId)
+      saveCart({ ...current, items: currentItem
+        ? current.items.map((item) => item === currentItem ? { ...item, quantity: item.quantity + 1 } : item)
+        : [...current.items, { offer_id: offerId, quantity: 1 }] })
       const priceChange = line.unit_price_minor === shownPrice
         ? ''
         : ` The current unit price is ${formatEuro(line.unit_price_minor)}. Review it in your cart.`
@@ -130,7 +172,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <CartContext.Provider value={{ items, prices, busy, add, setQuantity, rememberPrices, acceptPrice }}>
+    <CartContext.Provider value={{ items, prices, busy, add, setQuantity, rememberPrices, acceptPrice, recordPurchase, finishPurchase }}>
       {children}
       {notice?.success && <CartConfirmation message={notice.message}
         count={items.reduce((count, item) => count + item.quantity, 0)} dismiss={() => setNotice(undefined)} />}

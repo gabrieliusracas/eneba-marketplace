@@ -17,8 +17,8 @@ class CheckoutTest extends PostgresTestCase
     {
         $buyer = User::factory()->create();
         $other = User::factory()->create();
-        $first = $this->offer(stock: 2);
-        $second = $this->offer(price: 799);
+        $first = $this->offer(stock: 3);
+        $second = $this->offer(stock: 2, price: 799);
         $items = [$this->line($first, 2), $this->line($second)];
         $headers = ['Idempotency-Key' => (string) Str::uuid()];
 
@@ -34,6 +34,13 @@ class CheckoutTest extends PostgresTestCase
             ->assertUnprocessable()->assertJsonValidationErrors('idempotency_key')
             ->assertHeader('Cache-Control', 'no-store, private');
 
+        $availableCodes = fn () => [
+            ...$first->availableKeys()->orderBy('id')->pluck('code')->all(),
+            ...$second->availableKeys()->orderBy('id')->pluck('code')->all(),
+        ];
+        $before = $availableCodes();
+        self::assertCount(5, $before);
+
         $purchase = $this->postJson('/api/checkout', compact('items'), $headers)
             ->assertCreated()->assertHeader('Cache-Control', 'no-store, private')
             ->assertJsonPath('data.total_minor', 1797)->assertJsonPath('data.currency_code', 'EUR')
@@ -41,10 +48,20 @@ class CheckoutTest extends PostgresTestCase
             ->assertJsonPath('data.items.0.unit_price_minor', 499)
             ->assertJsonPath('data.items.0.code', $first->digitalKeys()->orderBy('id')->value('code'));
 
+        $delivered = array_column($purchase->json('data.items'), 'code');
+        $remaining = $availableCodes();
+        self::assertCount(2, $remaining);
+        self::assertEqualsCanonicalizing($delivered, array_values(array_diff($before, $remaining)));
+
+        $this->postJson('/api/checkout', compact('items'), $headers)
+            ->assertOk()->assertExactJson($purchase->json());
+        self::assertSame($remaining, $availableCodes());
+
         config(['marketplace.cart.max_keys_per_offer' => 1]);
         $first->update(['price_minor' => 599]);
         $this->postJson('/api/checkout', ['items' => array_reverse($items)], $headers)
             ->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertExactJson($purchase->json());
+        self::assertSame($remaining, $availableCodes());
 
         $this->postJson('/api/checkout', ['items' => [$this->line($first), $items[1]]], $headers)
             ->assertConflict()->assertJsonPath('code', 'idempotency_key_reused')

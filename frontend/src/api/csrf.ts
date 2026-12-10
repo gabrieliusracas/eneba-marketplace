@@ -5,14 +5,14 @@ function readCsrfToken() {
   return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : undefined
 }
 
-export function refreshCsrf() {
-  return request<void>('/sanctum/csrf-cookie')
+export function refreshCsrf(signal?: AbortSignal) {
+  return request<void>('/sanctum/csrf-cookie', { signal })
 }
 
-export async function csrfHeaders(): Promise<HeadersInit> {
+export async function csrfHeaders(signal?: AbortSignal): Promise<HeadersInit> {
   let token = readCsrfToken()
   if (!token) {
-    await refreshCsrf()
+    await refreshCsrf(signal)
     token = readCsrfToken()
   }
   if (!token) throw new Error('The server did not provide a CSRF cookie.')
