@@ -1,0 +1,79 @@
+.product-details-hero {
+  display: grid;
+  grid-template-areas: "title" "cover" "facts" "purchase";
+  gap: calc(var(--spacing) * 4);
+  align-items: start;
+}
+
+.product-details-title { grid-area: title; }
+
+.product-card-cover.product-details-cover {
+  grid-area: cover;
+  width: min(100%, 14rem);
+  aspect-ratio: 5 / 7;
+  justify-self: center;
+}
+
+.product-details-cover img { object-fit: contain; }
+
+.product-details-facts { grid-area: facts; }
+.product-details-purchase { grid-area: purchase; }
+
+.product-details-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  background: var(--color-panel);
+  padding: calc(var(--spacing) * 3);
+}
+
+.product-details-fact dt {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-navigation);
+}
+
+.product-details-fact dt svg { flex: none; }
+.product-details-fact dd { font-weight: 700; }
+
+.product-details-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.product-details-offer button { grid-column: 1 / -1; }
+
+.product-details-anchor { scroll-margin-top: 5rem; }
+
+@media (min-width: 600px) {
+  .product-details-hero {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "cover title" "cover facts" "cover purchase";
+    column-gap: calc(var(--spacing) * 5);
+  }
+
+  .product-card-cover.product-details-cover { justify-self: start; }
+
+  .product-details-offer {
+    grid-template-columns: minmax(0, 1fr) minmax(6rem, auto) auto;
+  }
+
+  .product-details-offer button { grid-column: auto; }
+}
+
+@media (min-width: 931px) {
+  .product-details-hero {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(15rem, 27%);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "cover title purchase" "cover facts purchase";
+    column-gap: calc(var(--spacing) * 6);
+  }
+
+  .product-details-title { font-size: 2rem; }
+  .product-details-anchor { scroll-margin-top: 1rem; }
+}
