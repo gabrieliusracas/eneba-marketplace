@@ -58,13 +58,14 @@ class MarketplaceDemoSeeder extends Seeder
             $keys = [];
             foreach ($this->catalog() as [$name, $platform, $region, $description, $offers]) {
                 $slug = Str::slug($name.'-'.$platform.'-'.$region);
+                $coverSlug = Str::slug($name);
                 $product = Product::create([
                     'name' => $name,
                     'slug' => $slug,
                     'description' => $description,
                     'platform' => $platform,
                     'region' => $region,
-                    'image_url' => "/images/demo/products/{$slug}.webp",
+                    'image_url' => "/images/demo/products/{$coverSlug}.webp",
                     ...$timestamps,
                 ]);
 

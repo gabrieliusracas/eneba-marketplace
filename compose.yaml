@@ -76,6 +76,30 @@ services:
           target: /app/public
           initial_sync: true
         - action: sync
+          path: ./frontend/tests
+          target: /app/tests
+          initial_sync: true
+        - action: sync
+          path: ./frontend/vitest.config.ts
+          target: /app/vitest.config.ts
+          initial_sync: true
+        - action: sync
+          path: ./frontend/tsconfig.json
+          target: /app/tsconfig.json
+          initial_sync: true
+        - action: sync
+          path: ./frontend/tsconfig.app.json
+          target: /app/tsconfig.app.json
+          initial_sync: true
+        - action: sync
+          path: ./frontend/tsconfig.node.json
+          target: /app/tsconfig.node.json
+          initial_sync: true
+        - action: sync
+          path: ./frontend/tsconfig.test.json
+          target: /app/tsconfig.test.json
+          initial_sync: true
+        - action: sync
           path: ./frontend/index.html
           target: /app/index.html
           initial_sync: true

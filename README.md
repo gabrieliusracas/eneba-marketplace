@@ -34,8 +34,9 @@ stop the stack. The named volumes retain the database and app key.
 
 Run `docker compose watch` during development. It syncs Laravel application,
 route, configuration, database, resource, and test files, plus React source,
-public assets, the HTML entry point, and Vite config. Changes to dependency
-manifests or lockfiles rebuild the affected service. Apply new migrations
+public assets, the HTML entry point, frontend test fixtures, and Vite, Vitest,
+and TypeScript configuration. Changes to dependency manifests or lockfiles
+rebuild the affected service. Apply new migrations
 explicitly with `docker compose exec backend php artisan migrate`. After
 editing a Dockerfile or files outside the watch rules, run
 `docker compose up --build -d --wait`.
@@ -146,8 +147,10 @@ Hades II's cheapest offer is sold out, with stock available from other sellers.
 The original stock examples refer to the Steam Global, Nintendo Switch Europe,
 and PlayStation Europe listings. For Steam price filters, Hollow Knight and
 Celeste tie at €9.99 and Disco Elysium sits at €10.00.
-All prices and keys are for demonstration. Image paths are placeholders for
-future assets, and the banners link to platform catalog URLs.
+All prices and keys are for demonstration. Catalog variants share one original
+WebP cover per title, and the four homepage banners link to platform catalog URLs.
+The [frontend design reference](docs/frontend-design-reference.md) records the
+artwork inventory and how it is displayed.
 
 ## Testing
 
