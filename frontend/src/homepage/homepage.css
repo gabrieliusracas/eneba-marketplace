@@ -66,8 +66,35 @@ a.homepage-banner:focus-visible,
 }
 
 .homepage-campaign-selectors {
+  display: none;
+}
+
+.homepage-campaign-panel {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.homepage-campaign-panel > div {
+  display: grid;
+}
+
+@media (width < 768px) {
+  .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner {
+    height: auto;
+    min-height: var(--control-size);
+    aspect-ratio: 1 / 2;
+    padding: clamp(8px, 2vw, 14px);
+  }
+
+  .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner h3 {
+    font-size: clamp(0.75rem, 2.4vw, 1.125rem);
+  }
+
+  .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner p,
+  .homepage-rail > li:nth-child(n+11) {
+    display: none;
+  }
 }
 
 .homepage-shortcuts {
@@ -196,11 +223,16 @@ a.homepage-banner:focus-visible,
     grid-area: 1 / 1 / 2 / -1;
   }
 
+  .homepage-campaign-panel > [data-active="false"] {
+    display: none;
+  }
+
   .homepage-campaigns:has(.homepage-campaign-selectors) .homepage-banner {
     padding-inline-end: calc(var(--campaign-selectors-width) + clamp(16px, 3vw, 40px));
   }
 
   .homepage-campaign-selectors {
+    display: grid;
     position: relative;
     grid-area: 1 / 2;
     grid-template-columns: none;
@@ -257,8 +289,12 @@ a.homepage-banner:focus-visible,
 
 @media (min-width: 931px) {
   .product-grid.homepage-rail {
-    /* Leave part of a sixth card visible after five cards and five gaps. */
-    grid-auto-columns: clamp(150px, calc((100% - 100px) / 5.5), 200px);
+    grid-auto-columns: calc((100% - 80px) / 5);
+  }
+
+  .product-grid.homepage-rail:has(> li:nth-child(6)) {
+    /* Leave half a sixth card visible after five cards and five gaps. */
+    grid-auto-columns: calc((100% - 100px) / 5.5);
   }
 }
 

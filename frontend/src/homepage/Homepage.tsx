@@ -66,13 +66,14 @@ function HomepageLink({ destination, className, icon: Icon }: {
     : <span className={className}>{content}</span>
 }
 
-function FeaturedBanner({ banner }: { banner: Banner }) {
+function FeaturedBanner({ banner, active }: { banner: Banner; active: boolean }) {
   const destination = webDestination(banner.target_url)
   const content = (
     <>
       {banner.image_url.trim() && (
         <img key={banner.image_url} className="homepage-banner-image" src={banner.image_url}
-          alt="" decoding="async" onError={(event) => { event.currentTarget.hidden = true }} />
+          alt="" loading={active ? 'eager' : 'lazy'} decoding="async"
+          onError={(event) => { event.currentTarget.hidden = true }} />
       )}
       <div className="homepage-banner-copy">
         <h3>{banner.title}</h3>
@@ -94,7 +95,11 @@ function Campaigns({ banners, headingId }: { banners: Banner[]; headingId: strin
   return (
     <div className="homepage-campaigns">
       <div className="homepage-campaign-panel" aria-live="polite">
-        <FeaturedBanner banner={active} />
+        {banners.map((banner) => (
+          <div key={banner.id} data-active={banner.id === active.id}>
+            <FeaturedBanner banner={banner} active={banner.id === active.id} />
+          </div>
+        ))}
       </div>
       {banners.length > 1 && (
         <div className="homepage-campaign-selectors" role="group" aria-labelledby={headingId}>
