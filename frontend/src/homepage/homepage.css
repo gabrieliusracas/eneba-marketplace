@@ -23,7 +23,6 @@
   height: 100%;
   min-height: clamp(160px, 22vw, 285px);
   padding: clamp(16px, 3vw, 40px);
-  border: 1px solid #8060c8;
   background: linear-gradient(115deg, #251254 25%, #5833a4);
 }
 
@@ -69,7 +68,6 @@ a.homepage-banner:focus-visible,
 .homepage-campaign-selectors {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-  gap: 1px;
 }
 
 .homepage-shortcuts {
@@ -82,15 +80,11 @@ a.homepage-banner:focus-visible,
 }
 
 .homepage-campaign-selectors button {
-  min-height: var(--control-size);
-  border: 1px solid #8060c8;
-  background: #251254;
-}
-
-.homepage-campaign-selectors button {
   display: flex;
   align-items: center;
+  min-height: var(--control-size);
   padding: 8px 12px;
+  background: #251254;
   font-size: 0.875rem;
   font-weight: 700;
   text-align: start;
@@ -98,7 +92,6 @@ a.homepage-banner:focus-visible,
 }
 
 .homepage-campaign-selectors button[aria-pressed="true"] {
-  border-color: #b69aec;
   background: #35206e;
 }
 
