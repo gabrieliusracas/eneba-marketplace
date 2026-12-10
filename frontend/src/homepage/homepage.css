@@ -185,7 +185,7 @@ a.homepage-banner:focus-visible,
 
   .homepage-product-row:not(:hover):not(:has(:focus-visible)) .product-grid.homepage-rail {
     /* Keep scrollbar space reserved so hovering never moves content. */
-    scrollbar-color: transparent transparent;
+    --rail-scroll-thumb: transparent;
   }
 
   .homepage-rail-controls button:not([aria-disabled="true"]):hover {
@@ -236,17 +236,30 @@ a.homepage-banner:focus-visible,
   }
 
   .product-grid.homepage-rail {
+    --rail-scroll-thumb: white;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: calc((100% - 60px) / 3.5);
     overflow-x: auto;
     scrollbar-width: thin;
-    scrollbar-color: white transparent;
+    scrollbar-color: var(--rail-scroll-thumb) transparent;
     scroll-behavior: smooth;
     scroll-snap-type: x proximity;
   }
 
   .homepage-rail > li { scroll-snap-align: start; }
+
+  @supports selector(::-webkit-scrollbar) {
+    .product-grid.homepage-rail {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    .homepage-rail::-webkit-scrollbar { height: 5px; }
+    .homepage-rail::-webkit-scrollbar-track { background: transparent; }
+    .homepage-rail::-webkit-scrollbar-thumb { background: var(--rail-scroll-thumb); }
+    .homepage-rail::-webkit-scrollbar-button { display: none; }
+  }
 }
 
 @media (min-width: 931px) {
