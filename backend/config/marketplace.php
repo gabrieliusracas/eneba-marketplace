@@ -24,7 +24,7 @@ return [
     ],
 
     'homepage' => [
-        'best_sellers_limit' => 12,
+        'best_sellers_limit' => 15,
         'deals_limit' => 5,
         'platform_labels' => [
             'steam' => 'Steam',

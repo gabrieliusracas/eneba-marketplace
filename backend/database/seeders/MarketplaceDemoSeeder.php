@@ -43,7 +43,7 @@ class MarketplaceDemoSeeder extends Seeder
                 'password' => Str::random(32),
                 ...$timestamps,
             ]);
-            User::create([
+            $sam = User::create([
                 'name' => 'Sam Demo',
                 'email' => 'sam@example.test',
                 'password' => Str::random(32),
@@ -93,6 +93,14 @@ class MarketplaceDemoSeeder extends Seeder
                 [$customer, 10, ['hades-steam-global-2-1' => 1799, 'stardew-valley-steam-global-2-1' => 1199]],
                 [$reviewer, 7, ['hollow-knight-nintendo-switch-europe-1-1' => 1099]],
                 [$customer, 3, ['celeste-nintendo-switch-europe-1-1' => 1399]],
+                [$sam, 20, ['hades-steam-europe-1-1' => 1499, 'hollow-knight-steam-global-1-1' => 899]],
+                [$customer, 17, ['dead-cells-steam-europe-1-1' => 1399, 'celeste-steam-global-1-1' => 899]],
+                [$sam, 15, ['forza-horizon-5-xbox-global-1-1' => 2499, 'sea-of-thieves-xbox-global-1-1' => 1399]],
+                [$customer, 12, ['stardew-valley-nintendo-switch-global-1-1' => 999, 'hollow-knight-steam-global-1-2' => 899]],
+                [$sam, 9, ['gran-turismo-7-playstation-global-1-1' => 3199, 'returnal-playstation-global-1-1' => 2899]],
+                [$customer, 6, ['hades-steam-europe-2-1' => 1699, 'dead-cells-steam-europe-1-2' => 1299]],
+                [$sam, 4, ['hollow-knight-xbox-global-1-1' => 1099, 'celeste-playstation-global-1-1' => 899]],
+                [$customer, 2, ['forza-horizon-5-xbox-global-1-2' => 2599, 'gran-turismo-7-playstation-global-2-1' => 3499]],
             ];
 
             foreach ($orders as $index => [$user, $daysAgo, $items]) {
@@ -127,6 +135,22 @@ class MarketplaceDemoSeeder extends Seeder
                 'target_url' => '/catalog?platform=nintendo_switch',
                 'position' => 1,
             ]);
+            HomepageSection::create([
+                'type' => 'banner',
+                'title' => 'Find your next Xbox game',
+                'subtitle' => 'Browse racing, action, and adventure games.',
+                'image_url' => '/images/demo/banners/xbox.webp',
+                'target_url' => '/catalog?platform=xbox',
+                'position' => 2,
+            ]);
+            HomepageSection::create([
+                'type' => 'banner',
+                'title' => 'Explore PlayStation games',
+                'subtitle' => 'Discover games from across the PlayStation catalog.',
+                'image_url' => '/images/demo/banners/playstation.webp',
+                'target_url' => '/catalog?platform=playstation',
+                'position' => 3,
+            ]);
         });
     }
 
@@ -152,6 +176,36 @@ class MarketplaceDemoSeeder extends Seeder
             ['Marvel’s Spider-Man 2', 'playstation', 'europe', 'Swing through New York as Peter Parker and Miles Morales.', [[4499, 0], [4699, 1]]],
             ['Ratchet & Clank: Rift Apart', 'playstation', 'europe', 'Jump between dimensions in a fast-paced adventure.', [[2499, 3], [2799, 2]]],
             ['Gran Turismo 7', 'playstation', 'europe', 'Collect cars and race them on tracks around the world.', [[3499, 3], [3699, 2]]],
+
+            ['Hades', 'steam', 'europe', 'Battle through the underworld in a run-based action game.', [[1599, 4], [1799, 3]]],
+            ['Hollow Knight', 'steam', 'global', 'Map an underground kingdom and discover new paths.', [[999, 5], [1199, 3]]],
+            ['Celeste', 'steam', 'global', 'Master precise jumps on a climb up Celeste Mountain.', [[999, 4], [1199, 2]]],
+            ['Dead Cells', 'steam', 'europe', 'Try new weapons and routes on repeated runs through a changing castle.', [[1499, 5], [1699, 3]]],
+            ['Disco Elysium', 'steam', 'europe', 'Investigate a mystery through conversations and character choices.', [[1000, 3], [1299, 2]]],
+            ['Into the Breach', 'steam', 'global', 'Use turn-based tactics to defend cities from giant creatures.', [[699, 4], [899, 2]]],
+
+            ['Hades', 'nintendo_switch', 'global', 'Escape the underworld across a series of fast-paced runs.', [[1799, 4], [1999, 2]]],
+            ['Stardew Valley', 'nintendo_switch', 'global', 'Grow crops, raise animals, and meet the townspeople.', [[1099, 4], [1299, 2]]],
+            ['Hollow Knight', 'nintendo_switch', 'global', 'Explore winding caverns in a ruined kingdom.', [[1199, 3], [1399, 2]]],
+            ['Metroid Dread', 'nintendo_switch', 'global', 'Search an alien planet and evade pursuing machines.', [[3999, 4], [4499, 2]]],
+            ['Pikmin 4', 'nintendo_switch', 'europe', 'Lead a team of Pikmin on a rescue expedition.', [[3799, 3], [4199, 2]]],
+            ['Splatoon 3', 'nintendo_switch', 'europe', 'Compete in colorful team battles built around ink.', [[3599, 3], [3899, 2]]],
+            ['Katana ZERO', 'nintendo_switch', 'europe', 'Plan quick strikes through action-heavy stages.', [[799, 4], [999, 2]]],
+
+            ['Forza Horizon 5', 'xbox', 'global', 'Drive through open-world Mexico and enter racing events.', [[2699, 5], [2999, 3]]],
+            ['Sea of Thieves', 'xbox', 'global', 'Sail with a crew and follow clues to hidden treasure.', [[1499, 4], [1799, 2]]],
+            ['Hollow Knight', 'xbox', 'global', 'Unlock routes through the caverns of an old kingdom.', [[1199, 4], [1399, 2]]],
+            ['Psychonauts 2', 'xbox', 'global', 'Explore puzzle-filled worlds shaped by their characters.', [[1999, 4], [2299, 2]]],
+            ['Hi-Fi Rush', 'xbox', 'europe', 'Fight and move in time with the music.', [[1599, 3], [1899, 2]]],
+            ['Ori and the Blind Forest', 'xbox', 'europe', 'Guide Ori through a forest of platforming challenges.', [[799, 0], [999, 3, false]]],
+
+            ['Gran Turismo 7', 'playstation', 'global', 'Build a car collection and compete on international circuits.', [[3399, 4], [3599, 3]]],
+            ['Returnal', 'playstation', 'global', 'Explore a hostile planet through repeating action runs.', [[2999, 4], [3299, 2]]],
+            ['Celeste', 'playstation', 'global', 'Climb a mountain one platforming challenge at a time.', [[999, 4], [1299, 2]]],
+            ['God of War Ragnarök', 'playstation', 'global', 'Travel through Norse realms and battle mythic opponents.', [[3599, 4], [3899, 2]]],
+            ['Ghost of Tsushima', 'playstation', 'europe', 'Explore Tsushima and defend it through swordplay and stealth.', [[2999, 4], [3499, 2]]],
+            ['Astro Bot', 'playstation', 'europe', 'Explore colorful planets and reunite a scattered crew.', [[4499, 3], [4799, 2]]],
+            ['The Last of Us Part I', 'playstation', 'europe', 'Cross a post-pandemic landscape in a story-driven adventure.', [[3299, 3], [3599, 2]]],
         ];
     }
 }

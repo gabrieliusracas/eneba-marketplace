@@ -134,12 +134,20 @@ hosting environment and run `php artisan migrate --force` followed by
 setup step. The seeder refuses to write if any of the marketplace tables
 already contain data.
 
-The dataset includes 18 products, three sellers, and six completed orders.
+The dataset includes 44 products, three sellers, four homepage campaigns, and
+14 completed orders. Each platform has Global and Europe listings. Repeated
+titles across platforms and regions support search and filter checks, and 44
+listings fill four catalog pages at the default page size of 12.
+Completed orders leave 15 distinct products with sales and available stock,
+filling the Best sellers rail. The deals grid shows five products.
 Terraria starts without stock and Portal 2 is sold out through a past order.
 Hollow Knight and Marvel’s Spider-Man 2 each have one purchasable key left.
 Hades II's cheapest offer is sold out, with stock available from other sellers.
+The original stock examples refer to the Steam Global, Nintendo Switch Europe,
+and PlayStation Europe listings. For Steam price filters, Hollow Knight and
+Celeste tie at €9.99 and Disco Elysium sits at €10.00.
 All prices and keys are for demonstration. Image paths are placeholders for
-future assets, and the banners target the planned catalog route.
+future assets, and the banners link to platform catalog URLs.
 
 ## Testing
 

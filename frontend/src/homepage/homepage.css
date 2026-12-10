@@ -221,6 +221,13 @@ a.homepage-banner:focus-visible,
   .homepage-rail > li { scroll-snap-align: start; }
 }
 
+@media (min-width: 931px) {
+  .product-grid.homepage-rail {
+    /* Leave part of a sixth card visible after five cards and five gaps. */
+    grid-auto-columns: clamp(150px, calc((100% - 100px) / 5.5), 200px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .product-grid.homepage-rail { scroll-behavior: auto; }
 }

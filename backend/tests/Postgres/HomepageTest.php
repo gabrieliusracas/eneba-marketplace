@@ -22,6 +22,16 @@ class HomepageTest extends PostgresTestCase
             $environment->clear('DEMO_ACCOUNT_PASSWORD');
         }
 
+        $homepage = $this->getJson('/api/homepage')->assertOk()
+            ->assertJsonCount(4, 'data.0.items')
+            ->assertJsonCount(15, 'data.2.items')
+            ->assertJsonPath('data.2.items.0.slug', 'hades-steam-global')
+            ->assertJsonPath('data.2.items.1.slug', 'stardew-valley-steam-global')
+            ->assertJsonCount(5, 'data.3.items');
+        $bestSellers = $homepage->json('data.2.items');
+        self::assertCount(15, array_unique(array_column($bestSellers, 'slug')));
+        self::assertNotContains(null, array_column($bestSellers, 'lowest_price_minor'));
+
         config([
             'marketplace.homepage.best_sellers_limit' => 2,
             'marketplace.homepage.deals_limit' => 1,
@@ -41,6 +51,6 @@ class HomepageTest extends PostgresTestCase
             ->assertJsonPath('data.2.items.0.slug', 'hades-steam-global')
             ->assertJsonPath('data.3.layout', 'grid')
             ->assertJsonCount(1, 'data.3.items')
-            ->assertJsonPath('data.3.items.0.lowest_price_minor', 899);
+            ->assertJsonPath('data.3.items.0.lowest_price_minor', 699);
     }
 }
