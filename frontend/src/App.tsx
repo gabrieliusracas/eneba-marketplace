@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { BrowserRouter, Link, Outlet, Route, Routes, useLocation, useSearchParams } from 'react-router'
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router'
 import { SessionProvider } from './app/SessionProvider'
 import { SettingsProvider } from './app/SettingsProvider'
 import { StorefrontHeader } from './app/StorefrontHeader'
+import { CatalogPage } from './products/CatalogPage'
 
 function StorefrontLayout() {
   const { pathname } = useLocation()
@@ -25,17 +26,6 @@ function StorefrontLayout() {
   )
 }
 
-function CatalogPlaceholder() {
-  const [params] = useSearchParams()
-  const query = params.get('q')
-  return (
-    <>
-      <h1 className="section-heading">Catalog</h1>
-      {query && <p className="wrap-anywhere">Search for “{query}”</p>}
-    </>
-  )
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -44,7 +34,7 @@ export default function App() {
           <Routes>
             <Route element={<StorefrontLayout />}>
               <Route index element={<h1 className="section-heading">Game Market</h1>} />
-              <Route path="catalog" element={<CatalogPlaceholder />} />
+              <Route path="catalog" element={<CatalogPage />} />
               <Route path="cart" element={<h1 className="section-heading">Cart</h1>} />
               <Route path="login" element={<h1 className="section-heading">Sign in</h1>} />
               <Route path="register" element={<h1 className="section-heading">Register</h1>} />

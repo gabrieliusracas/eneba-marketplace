@@ -3,13 +3,9 @@ import { Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useSession } from './session'
 import { useSettings } from './settings'
+import { platformLabels } from '../products/catalogProduct'
 
-const platforms = [
-  ['steam', 'Steam'],
-  ['xbox', 'Xbox'],
-  ['playstation', 'PlayStation'],
-  ['nintendo_switch', 'Nintendo Switch'],
-]
+const platforms = Object.entries(platformLabels)
 
 export function StorefrontHeader() {
   const { pathname } = useLocation()
