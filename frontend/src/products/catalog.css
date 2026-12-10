@@ -33,9 +33,21 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--spacing) * 2);
+  gap: var(--spacing);
   margin-top: calc(var(--spacing) * 6);
 }
+
+.catalog-pagination .ui-button {
+  min-width: var(--control-size);
+}
+
+.catalog-pagination [aria-current="page"] {
+  border: var(--control-border-strong);
+  background-color: var(--color-panel-raised);
+  font-weight: 800;
+}
+
+.catalog-page-gap { padding-inline: var(--spacing); }
 
 @media (min-width: 600px) {
   .catalog-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }

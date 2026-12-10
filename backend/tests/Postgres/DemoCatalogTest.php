@@ -19,11 +19,11 @@ class DemoCatalogTest extends PostgresTestCase
         }
 
         $ids = [];
-        foreach ([1 => 12, 2 => 12, 3 => 12, 4 => 8] as $page => $size) {
+        foreach ([1 => 20, 2 => 20, 3 => 4] as $page => $size) {
             $response = $this->getJson('/api/products?page='.$page)->assertOk()
                 ->assertJsonCount($size, 'data')
                 ->assertJsonPath('meta.total', 44)
-                ->assertJsonPath('meta.last_page', 4);
+                ->assertJsonPath('meta.last_page', 3);
             $ids = array_merge($ids, array_column($response->json('data'), 'id'));
         }
         self::assertCount(44, array_unique($ids));

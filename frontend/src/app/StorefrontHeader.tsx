@@ -4,6 +4,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useSession } from './session'
 import { useSettings } from './settings'
 import { platformLabels } from '../products/catalogProduct'
+import { SearchSuggestions } from './SearchSuggestions'
+import { searchUrl, useSearchSuggestions } from './useSearchSuggestions'
 
 const platforms = Object.entries(platformLabels)
 
@@ -21,13 +23,22 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
   const [query, setQuery] = useState(submittedQuery)
   const [previousQuery, setPreviousQuery] = useState(submittedQuery)
   const [panel, setPanel] = useState<'menu' | 'search' | null>(null)
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false)
+  const [active, setActive] = useState<string | null>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const searchButton = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
+  const value = query.trim()
+  const { valid, products } = useSearchSuggestions(value, suggestionsOpen)
+  const expanded = suggestionsOpen && valid
+  const options = [...(products ?? []).map(({ id }) => `game-search-option-${id}`), 'game-search-view-all']
+  const activeIndex = active === null ? -1 : options.indexOf(active)
 
   if (previousQuery !== submittedQuery) {
     setPreviousQuery(submittedQuery)
     setQuery(submittedQuery)
+    setSuggestionsOpen(false)
+    setActive(null)
   }
 
   useEffect(() => {
@@ -38,6 +49,39 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
     if (panel === 'menu') menuButton.current?.focus()
     if (panel === 'search') searchButton.current?.focus()
     setPanel(null)
+    closeSuggestions()
+  }
+
+  function closeSuggestions() {
+    setSuggestionsOpen(false)
+    setActive(null)
+  }
+
+  function chooseSuggestion() {
+    closeSuggestions()
+    if (panel === 'search') closePanel()
+  }
+
+  function handleSearchKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'Escape' && expanded) {
+      event.preventDefault()
+      event.stopPropagation()
+      closeSuggestions()
+    }
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && valid) {
+      event.preventDefault()
+      setSuggestionsOpen(true)
+      const direction = event.key === 'ArrowDown' ? 1 : -1
+      const next = activeIndex < 0 && direction < 0
+        ? options.length - 1 : (activeIndex + direction + options.length) % options.length
+      setActive(options[next])
+      document.getElementById(options[next])?.scrollIntoView({ block: 'nearest' })
+    }
+    if (event.key === 'Enter' && expanded && activeIndex >= 0) {
+      event.preventDefault()
+      document.getElementById(options[activeIndex])?.click()
+    }
   }
 
   function handleEscape(event: KeyboardEvent<HTMLElement>) {
@@ -46,10 +90,9 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const value = query.trim()
     setQuery(value)
-    if (panel === 'search') closePanel()
-    navigate(value ? '/catalog?' + new URLSearchParams({ q: value }) : '/catalog')
+    chooseSuggestion()
+    navigate(searchUrl(value))
   }
 
   return (
@@ -68,12 +111,24 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
           onClick={() => setPanel(panel === 'search' ? null : 'search')}>
           {panel === 'search' ? <X aria-hidden="true" /> : <Search aria-hidden="true" />}
         </button>
-        <form id="storefront-search" role="search" className="header-search" onSubmit={submitSearch}>
+        <form id="storefront-search" role="search" className="header-search" onSubmit={submitSearch}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) closeSuggestions()
+          }}>
           <div className="search-field ui-field-group">
             <label htmlFor="game-search" className="sr-only">Search games</label>
             <input id="game-search" className="ui-field-input" name="q" type="search" placeholder="Search games"
+              role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={expanded}
+              aria-controls={expanded ? 'game-search-options' : undefined}
+              aria-activedescendant={expanded && activeIndex >= 0 ? active ?? undefined : undefined}
               ref={searchInput}
-              value={query} onChange={(event) => setQuery(event.target.value)}
+              value={query} onFocus={() => setSuggestionsOpen(true)} onClick={() => setSuggestionsOpen(true)}
+              onKeyDown={handleSearchKey}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setSuggestionsOpen(true)
+                setActive(null)
+              }}
               maxLength={settings?.catalog.max_search_length} />
             <button type="submit" className="header-action ui-hover ui-focus-inset" aria-label="Submit search">
               <Search aria-hidden="true" />
@@ -83,6 +138,8 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
           {failed && <div className="search-error" role="status">
             Search settings couldn’t load. <button type="button" className="ui-button ui-button-text" onClick={refresh}>Retry</button>
           </div>}
+          {expanded && <SearchSuggestions query={value} products={products} active={active}
+            onChoose={chooseSuggestion} />}
         </form>
         <Link to="/cart" className="header-action ui-hover" aria-label="Cart">
           <ShoppingCart aria-hidden="true" />

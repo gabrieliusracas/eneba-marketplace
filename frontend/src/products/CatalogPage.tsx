@@ -1,5 +1,6 @@
 ﻿import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ApiError, request, type Resource } from '../api/client'
 import { useSettings } from '../app/settings'
 import { CatalogFilters } from './CatalogFilters'
@@ -18,6 +19,13 @@ type CatalogRead = {
 }
 
 const catalogFields = ['q', 'platform', 'region', 'min_price_minor', 'max_price_minor', 'sort', 'page', 'per_page']
+
+function paginationItems(current: number, last: number) {
+  if (last <= 5) return Array.from({ length: last }, (_, index) => index + 1)
+  if (current <= 3) return [1, 2, 3, 'after', last]
+  if (current >= last - 2) return [1, 'before', last - 2, last - 1, last]
+  return [1, 'before', current, 'after', last]
+}
 
 export function CatalogPage() {
   const [params, setParams] = useSearchParams()
@@ -123,11 +131,16 @@ export function CatalogPage() {
 
       {!pending && !error && !outOfRange && reachablePage > 1 && (
         <nav className="catalog-pagination" aria-label="Catalog pages">
-          {currentPage > 1 && <Link className="ui-button ui-button-text" to={pageUrl(currentPage - 1)}
-            onClick={focusResults} rel="prev">Previous</Link>}
-          <span>Page {currentPage} of {reachablePage}</span>
-          {currentPage < reachablePage && <Link className="ui-button ui-button-text" to={pageUrl(currentPage + 1)}
-            onClick={focusResults} rel="next">Next</Link>}
+          {currentPage > 1 && <Link className="ui-button" to={pageUrl(currentPage - 1)}
+            onClick={focusResults} rel="prev" aria-label="Previous page"><ChevronLeft size={20} aria-hidden="true" /></Link>}
+          {paginationItems(currentPage, reachablePage).map((item) => typeof item !== 'number'
+            ? <span key={item} className="catalog-page-gap" aria-hidden="true">…</span>
+            : item === currentPage
+              ? <span key={item} className="ui-button" aria-current="page"><span className="sr-only">Page </span>{item}</span>
+              : <Link key={item} className="ui-button" to={pageUrl(item)} aria-label={`Page ${item}`}
+                  onClick={focusResults}>{item}</Link>)}
+          {currentPage < reachablePage && <Link className="ui-button" to={pageUrl(currentPage + 1)}
+            onClick={focusResults} rel="next" aria-label="Next page"><ChevronRight size={20} aria-hidden="true" /></Link>}
         </nav>
       )}
     </>
