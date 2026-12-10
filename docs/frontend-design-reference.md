@@ -86,3 +86,31 @@ The catalog sample had three tracks at 601 px and a single horizontal track at 6
 - The default catalog route reads the first backend page. Cards have no actions pending the product-details milestone. The design uses Plus Jakarta Sans, a purple border and room for the full title. The 4:5 desktop cover and the omission of promotional and purchase controls make the card shorter. At 1440 px Chrome DevTools measured a 224 px wide first card, a 222 × 278 px cover, a 22 px platform strip, and 14 px title and 20 px price text. The local first card was about 408 px tall.
 - A shared CSS grid uses 185 px minimum tracks and 20 px gaps from 601 px up. In the current full-width catalog it produced 5 tracks at 1440 and 1200 px, 4 at 1024 and 930 px, 3 at 768 and 615 px, and 2 at 614 and 601 px. Below 601 px it uses a single horizontal column with 15 px gaps and a 90 px cover, wider than the sampled Eneba mobile cover. Playwright found no document overflow at those widths or at 600, 390 and 320 px.
 - Playwright compared 12 rendered cards against the live API, including one unavailable product. Controlled responses verified successful cover rendering, blank and broken image fallback, EUR cents and thousands grouping, and the catalog loading, error, keyboard retry and empty states. The seeded image URLs have no matching assets in the current frontend, so local demo cards show the fallback.
+
+## Homepage layout
+
+Guest inspection on 2026-12-10 focused on campaign placement, section hierarchy and spacing. Campaigns, recommendations and their positions depend on the session. Measurements below describe the sampled layout. [Eneba homepage](https://www.eneba.com/)
+
+| Area | Measured reference |
+| --- | --- |
+| Desktop campaign | At 1440 × 900 in Chrome DevTools, the campaign track sat directly below the header at y = 147. The clipped track covered all 1425 usable pixels, with a centered 1200 px wrapper and approximately 285 px of campaign height. Inactive campaigns used narrow, labeled buttons. |
+| Desktop content | Recommendation and product sections shared the 1200 px alignment, starting at x = 113 in Chrome DevTools. A sampled heading box was 38 px high and its header row was 78 px high. Sampled “Show all” links were centered below their sections and measured 194 × 35 px. |
+| Compact content | Playwright measured the campaign at y = 56 and 195 px high at 390 px, and 160 px high at 320 px. At 390 px, product section headings were about 25 px high within a 350 px content column. The reference had no horizontal document overflow at 1440, 1024, 768, 600, 390 or 320 px. |
+
+### Layout follow-up
+
+| Area | Observed on Eneba |
+| --- | --- |
+| Campaign selectors | At 1440 px the selected campaign link measured 1008 px wide. Clicking another campaign’s selector swapped the active link in place. |
+| Shortcuts | The row below the campaign had previous and next controls. Steam, PSN, Xbox and Nintendo shortcuts measured 100 × 60 px at 390 px. |
+| Section surfaces | Top games, Best selling gift cards and Categories used full-width overlays with 30% black. Top games had 40 px top padding. The centered “Show all” link led to the games catalog. |
+| Grid and rail | Recommendations used a fixed five-column grid at 1440 px. Top games had 15 tracks of 200 px with 20 px gaps in a 1200 px scroll viewport. The desktop horizontal wheel moved that rail. At 390 px, Top games rendered a 350 px vertical list with horizontal cards and no horizontal scrolling. |
+| Card actions | The sampled desktop card retained its 35 px cart and offer controls, promotional details and height on hover. At 390 px the purchase buttons were hidden and the product link covered almost the full card. |
+
+Game Market renders campaign titles, platform shortcuts, product blocks and optional section destinations in API order. Campaign buttons select one active banner. At 1440 px, Chrome DevTools measured a 1425 px wide campaign strip starting directly below navigation at y = 147, with a 1166 × 285 px active banner and two 129 × 285 px selectors alongside it. The strip caps at 1520 px and the selectors move below the panel under 768 px. At 390 px, Playwright measured a 390 × 160 px active banner followed by two approximately 195 × 60 px selectors. Both seeded banner URLs use the gradient fallback because the artwork is absent.
+
+The campaign and shortcut headings remain available to assistive technology. The icon-and-label shortcut strip is centered and uses 12 px spacing above and below it. Desktop shortcut targets are 44 px high, and mobile puts the icons above the labels. Product section padding ranges from 20 to 36 px per side. Shared product cards use a lighter border and surface on fine-pointer hover. The measured card remained 200 × 377.5 px before and during hover, and the transition respects reduced-motion preferences.
+
+The API assigns a muted surface and a rail layout to Best sellers, and a standard shared grid to Games under €10. The full-width band uses the sampled 30% black overlay. Rails use 200 px tracks and 20 px gaps from 768 px, with native scrolling and previous and next controls when items overflow. Below 768 px the rail uses the regular grid, including horizontal single-column cards at 600 px and below. Best sellers links to the full catalog. Platform shortcuts lead to the existing platform placeholders pending catalog filtering.
+
+Playwright checked the live four-section response and found no document overflow at 1440, 1024, 931, 930, 768, 767, 601, 600, 390 or 320 px. The four live best sellers fit at 1440 px and overflowed at 768 px. A controlled 12-item response verified both scroll directions and edge controls at 1440 px and a non-scrolling single-column layout at 390 px. Controlled responses also verified reordered blocks, an omitted block, a single banner, loading, empty, error and keyboard retry.

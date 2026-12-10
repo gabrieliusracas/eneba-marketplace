@@ -24,7 +24,14 @@ return [
     ],
 
     'homepage' => [
-        'products_per_section' => 6,
+        'best_sellers_limit' => 12,
+        'deals_limit' => 5,
+        'platform_labels' => [
+            'steam' => 'Steam',
+            'xbox' => 'Xbox',
+            'playstation' => 'PlayStation',
+            'nintendo_switch' => 'Nintendo Switch',
+        ],
     ],
 
     'registration' => [

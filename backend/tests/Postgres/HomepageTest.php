@@ -1,0 +1,46 @@
+<?php
+
+namespace Tests\Postgres;
+
+use Database\Seeders\MarketplaceDemoSeeder;
+use Illuminate\Support\Env;
+
+class HomepageTest extends PostgresTestCase
+{
+    public function test_empty_homepage_omits_all_blocks(): void
+    {
+        $this->getJson('/api/homepage')->assertOk()->assertExactJson(['data' => []]);
+    }
+
+    public function test_homepage_returns_ordered_blocks_and_applies_each_product_limit(): void
+    {
+        $environment = Env::getRepository();
+        $environment->set('DEMO_ACCOUNT_PASSWORD', 'fixture-reviewer-password');
+        try {
+            $this->seed(MarketplaceDemoSeeder::class);
+        } finally {
+            $environment->clear('DEMO_ACCOUNT_PASSWORD');
+        }
+
+        config([
+            'marketplace.homepage.best_sellers_limit' => 2,
+            'marketplace.homepage.deals_limit' => 1,
+        ]);
+
+        $this->getJson('/api/homepage')->assertOk()
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.type', 'banner_list')
+            ->assertJsonPath('data.1.type', 'shortcut_list')
+            ->assertJsonCount(4, 'data.1.items')
+            ->assertJsonPath('data.1.items.0.label', 'Steam')
+            ->assertJsonPath('data.1.items.0.target_url', '/catalog?platform=steam')
+            ->assertJsonPath('data.2.layout', 'rail')
+            ->assertJsonPath('data.2.surface', 'muted')
+            ->assertJsonPath('data.2.view_all.target_url', '/catalog')
+            ->assertJsonCount(2, 'data.2.items')
+            ->assertJsonPath('data.2.items.0.slug', 'hades-steam-global')
+            ->assertJsonPath('data.3.layout', 'grid')
+            ->assertJsonCount(1, 'data.3.items')
+            ->assertJsonPath('data.3.items.0.lowest_price_minor', 899);
+    }
+}

@@ -20,11 +20,17 @@ Email is trimmed and lowercased. Register and login return 409 `already_signed_i
 | Request | Input and success |
 | --- | --- |
 | `GET /api/settings` | `data.cart` has `max_offers` and `max_keys_per_offer`. `data.checkout` has `max_total_minor` and `currency_code`. `data.catalog` and `data.order_history` have `default_per_page`, `max_per_page`, and `max_page`. Catalog also has `max_search_length`. `data.registration` has `min_password_length`. Cache settings in memory and refresh if validation suggests they changed. |
-| `GET /api/homepage` | Array of nonempty blocks with `id`, `type`, `title`, and `items`. Block IDs are `banners`, `best_sellers`, and `under_10_euros`. `banner_list` items have `id`, `title`, nullable `subtitle`, `image_url`, and `target_url`. `product_list` uses catalog products. |
+| `GET /api/homepage` | Ordered array of nonempty blocks with `id`, `type`, `title`, and `items`. Render each block in response order. See the block contract below. |
 | `GET /api/products` | Paginated catalog products. Optional query parameters are `q`, `platform`, `region`, `min_price_minor`, `max_price_minor`, `sort`, `page`, and `per_page`. Sort accepts `name`, `price_asc`, and `price_desc`. An explicit sort takes precedence over search relevance. |
 | `GET /api/products/{slug}` | Catalog product fields plus `description`, nullable `activation_instructions`, and `offers`. Each active offer has `id`, `seller: {id, name}`, nullable `price_minor`, `currency_code`, and `in_stock`. In-stock offers appear first by ascending price. Returns 404 for an unknown slug. |
 
 Catalog products have `id`, `slug`, `name`, `platform`, `region`, `image_url`, nullable `lowest_price_minor`, and `currency_code`. Platforms are `steam`, `xbox`, `playstation`, and `nintendo_switch`. Regions are `global` and `europe`. A null lowest price means there is no active, in-stock offer.
+
+| Homepage block type | Contract |
+| --- | --- |
+| `banner_list` (`banners`) | Database banners ordered by position. Items have `id`, `title`, nullable `subtitle`, `image_url`, and `target_url`. |
+| `shortcut_list` (`platforms`) | One link per supported platform present in the product catalog, in configured order. Items have `id`, `label`, and `target_url`. |
+| `product_list` (`best_sellers`, `under_10_euros`) | Items use catalog products. `layout` is `grid` or `rail`. Optional `surface: "muted"` selects a darker band. Optional `view_all` contains `label` and `target_url`. Best sellers are capped at 12 and deals at 5 by default. |
 
 ## Cart and checkout
 

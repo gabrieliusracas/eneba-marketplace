@@ -4,6 +4,7 @@ import { SessionProvider } from './app/SessionProvider'
 import { SettingsProvider } from './app/SettingsProvider'
 import { StorefrontHeader } from './app/StorefrontHeader'
 import { CatalogPage } from './products/CatalogPage'
+import { Homepage } from './homepage/Homepage'
 
 function StorefrontLayout() {
   const { pathname } = useLocation()
@@ -19,7 +20,8 @@ function StorefrontLayout() {
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <StorefrontHeader />
-      <main ref={main} id="main-content" tabIndex={-1} className="storefront-container page-content">
+      <main ref={main} id="main-content" tabIndex={-1}
+        className={pathname === '/' ? undefined : 'storefront-container page-content'}>
         <Outlet />
       </main>
     </>
@@ -33,7 +35,7 @@ export default function App() {
         <SettingsProvider>
           <Routes>
             <Route element={<StorefrontLayout />}>
-              <Route index element={<h1 className="section-heading">Game Market</h1>} />
+              <Route index element={<Homepage />} />
               <Route path="catalog" element={<CatalogPage />} />
               <Route path="cart" element={<h1 className="section-heading">Cart</h1>} />
               <Route path="login" element={<h1 className="section-heading">Sign in</h1>} />

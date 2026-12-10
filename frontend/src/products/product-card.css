@@ -12,6 +12,17 @@
   border: 1px solid #8060c8;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    background: #2e1768;
+    border-color: #b69aec;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-card { transition: background-color 140ms ease, border-color 140ms ease; }
+}
+
 .product-card-cover {
   position: relative;
   display: grid;

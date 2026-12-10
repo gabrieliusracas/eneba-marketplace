@@ -22,15 +22,25 @@ class HomepageController extends Controller
                 'items' => $this->banners()->get()->toArray(),
             ],
             [
+                'id' => 'platforms',
+                'type' => 'shortcut_list',
+                'title' => 'Shop by platform',
+                'items' => $this->platformShortcuts(),
+            ],
+            [
                 'id' => 'best_sellers',
                 'type' => 'product_list',
                 'title' => 'Best sellers',
+                'layout' => 'rail',
+                'surface' => 'muted',
+                'view_all' => ['label' => 'Browse all games', 'target_url' => '/catalog'],
                 'items' => CatalogProductResource::collection($this->bestSellers()->get())->resolve($request),
             ],
             [
                 'id' => 'under_10_euros',
                 'type' => 'product_list',
                 'title' => 'Games under €10',
+                'layout' => 'grid',
                 'items' => CatalogProductResource::collection($this->gamesUnderTenEuros()->get())->resolve($request),
             ],
         ];
@@ -38,6 +48,24 @@ class HomepageController extends Controller
         return response()->json([
             'data' => array_values(array_filter($blocks, fn (array $block) => $block['items'] !== [])),
         ]);
+    }
+
+    private function platformShortcuts(): array
+    {
+        $listed = Product::query()->distinct()->pluck('platform')->flip();
+        $shortcuts = [];
+
+        foreach (config('marketplace.homepage.platform_labels') as $platform => $label) {
+            if ($listed->has($platform)) {
+                $shortcuts[] = [
+                    'id' => $platform,
+                    'label' => $label,
+                    'target_url' => '/catalog?'.http_build_query(['platform' => $platform]),
+                ];
+            }
+        }
+
+        return $shortcuts;
     }
 
     private function banners(): Builder
@@ -64,7 +92,7 @@ class HomepageController extends Controller
             ->whereNotNull('available_prices.lowest_price_minor')
             ->orderByDesc('sales.units_sold')
             ->orderBy('products.id')
-            ->limit(config('marketplace.homepage.products_per_section'));
+            ->limit(config('marketplace.homepage.best_sellers_limit'));
     }
 
     private function gamesUnderTenEuros(): Builder
@@ -74,6 +102,6 @@ class HomepageController extends Controller
             ->where('available_prices.lowest_price_minor', '<', 1000)
             ->orderBy('available_prices.lowest_price_minor')
             ->orderBy('products.id')
-            ->limit(config('marketplace.homepage.products_per_section'));
+            ->limit(config('marketplace.homepage.deals_limit'));
     }
 }
