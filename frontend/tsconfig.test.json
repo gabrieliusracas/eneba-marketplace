@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM"],
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src", "tests", "e2e", "vitest.config.ts", "playwright.config.ts"],
+  "exclude": []
+}

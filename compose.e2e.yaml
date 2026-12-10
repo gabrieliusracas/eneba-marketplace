@@ -1,0 +1,56 @@
+services:
+  backend:
+    build: ./backend
+    command: ["sh", "-ec", "php tests/E2e/prepare.php && exec php artisan serve --host=0.0.0.0 --no-reload"]
+    environment:
+      APP_ENV: e2e
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:5187
+      SANCTUM_STATEFUL_DOMAINS: 127.0.0.1:5187
+      DB_CONNECTION: pgsql
+      DB_HOST: e2e-db
+      DB_DATABASE: eneba_marketplace_e2e
+      DB_USERNAME: eneba_marketplace_e2e
+      DB_PASSWORD: compose-e2e-only
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+    depends_on:
+      e2e-db:
+        condition: service_healthy
+    networks: [private]
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5187:5173"
+    networks: [default, private]
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/settings').then(response => { if (!response.ok) process.exit(1) })"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  e2e-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: eneba_marketplace_e2e
+      POSTGRES_USER: eneba_marketplace_e2e
+      POSTGRES_PASSWORD: compose-e2e-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eneba_marketplace_e2e", "-d", "eneba_marketplace_e2e"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+
+networks:
+  private:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

@@ -151,7 +151,7 @@ future assets, and the banners link to platform catalog URLs.
 
 ## Testing
 
-Run `composer test` from `backend/` and `npm.cmd run lint` and `npm.cmd run build` from `frontend/`.
+Run `composer test` from `backend/` for the database-free backend suite.
 
 Use database-free PHPUnit tests with mocks where appropriate. The Laravel test base class disables all database connections before service providers boot, so an accidental database call fails before it can connect. PHPUnit uses a separate configuration cache path from the development app.
 
@@ -174,5 +174,46 @@ network, dedicated credentials, and no published ports. The suite checks the
 live database and login before migrations and fixture cleanup, and checkout
 workers verify their own connections before making requests.
 
-Use the development database and demo data for browser testing. See the
-[API reference](docs/api.md) for the frontend contract.
+### Frontend tests
+
+From `frontend/`, install the locked dependencies and run the database-free
+Vitest and React Testing Library suite. It exercises authentication, cart
+preview and persistence, checkout recovery, and protected order history.
+
+```powershell
+npm.cmd ci
+npm.cmd test
+npm.cmd run typecheck:test
+npm.cmd run lint
+npm.cmd run build
+```
+
+Use `npm.cmd run test:watch` while editing the tests.
+
+### Browser purchase tests
+
+From `frontend/`, install Playwright's matching Chromium browser once after
+installing the npm dependencies or updating Playwright.
+
+```powershell
+npx.cmd playwright install chromium
+```
+
+With Docker running, execute the browser suite from the repository root.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-e2e.ps1
+```
+
+The runner starts an isolated Compose project and binds the test storefront to
+`http://127.0.0.1:5187`. Keep that port free. Laravel validates the database
+identity before migrating and seeding two products with fictional keys. The
+database uses temporary storage on a private network, and each run removes its
+containers, networks, volumes, and project images. The Docker and native
+development databases can stay running.
+
+Playwright runs the guest-to-purchase journey and checkout replay in Chromium.
+Pass `--headed` to the runner to watch the browser, or pass `--grep` with a test
+name to select a journey. Failure traces are saved under
+`frontend/test-results/`. See the [API reference](docs/api.md) for the frontend
+contract.
