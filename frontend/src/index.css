@@ -179,12 +179,27 @@ button:disabled { cursor: not-allowed; }
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex: 1;
   min-width: 0;
+  min-height: var(--control-size);
   padding-inline: 5px;
   font-size: 1.125rem;
   font-weight: 800;
   line-height: 1.1;
+  white-space: nowrap;
+}
+
+.wordmark-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+@media (width < 380px) {
+  .wordmark span { display: none; }
 }
 
 .account { display: flex; }
@@ -299,6 +314,7 @@ button:disabled { cursor: not-allowed; }
   .storefront-header { position: static; box-shadow: none; }
   .header-row { min-height: 97px; gap: 20px; flex-wrap: nowrap; }
   .wordmark { flex: 0 0 auto; padding: 0; font-size: 1.375rem; }
+  .wordmark-icon { width: 28px; height: 28px; }
   .compact-menu, .compact-search, .nav-links .compact-register { display: none; }
   .desktop-register, .sign-in span, .account-name span { display: inline-flex; }
   .sign-in, .desktop-register, .account-name { padding-inline: 8px; }

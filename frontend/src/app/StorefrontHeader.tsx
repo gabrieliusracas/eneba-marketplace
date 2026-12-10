@@ -108,7 +108,10 @@ function Header({ submittedQuery, destination }: { submittedQuery: string; desti
           onClick={() => setPanel(panel === 'menu' ? null : 'menu')}>
           {panel === 'menu' ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
-        <Link to="/" className="wordmark">Game Market</Link>
+        <Link to="/" className="wordmark" aria-label="Game Market">
+          <img className="wordmark-icon" src="/brand/play-portal.svg" width={28} height={28} alt="" />
+          <span>Game Market</span>
+        </Link>
         <button ref={searchButton} type="button" className="header-action ui-hover compact-search"
           aria-label={panel === 'search' ? 'Close search' : 'Open search'}
           aria-expanded={panel === 'search'} aria-controls="storefront-search"
