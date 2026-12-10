@@ -27,7 +27,7 @@
 
 :root {
   --storefront-width: 1240px;
-  --storefront-gutter: 10px;
+  --storefront-gutter: 20px;
   --search-width: 550px;
   --control-size: 44px;
 }
@@ -111,6 +111,7 @@ button { cursor: pointer; }
   position: relative;
   order: 1;
   flex-basis: 100%;
+  min-width: 0;
   padding-block: 4px 10px;
 }
 
@@ -183,8 +184,6 @@ button { cursor: pointer; }
 }
 
 @media (min-width: 931px) {
-  :root { --storefront-gutter: 20px; }
-
   .storefront-header { position: static; box-shadow: none; }
   .header-row { min-height: 97px; gap: 20px; flex-wrap: nowrap; }
   .wordmark { flex: 0 0 auto; padding: 0; font-size: 1.375rem; }
@@ -192,7 +191,7 @@ button { cursor: pointer; }
   .desktop-register, .sign-in span, .account-name span { display: inline-flex; }
   .sign-in, .desktop-register, .account-name { padding-inline: 8px; }
   .account-name span { max-width: 12ch; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .header-search { display: block; order: 0; flex: 1; min-width: 0; max-width: var(--search-width); padding: 0; }
+  .header-search { display: block; order: 0; flex: 1; max-width: var(--search-width); padding: 0; }
   .search-field { min-height: 57px; }
   .search-error { position: absolute; top: 100%; width: 100%; }
   .storefront-nav { display: block; }

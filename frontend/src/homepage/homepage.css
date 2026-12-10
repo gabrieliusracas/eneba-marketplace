@@ -1,10 +1,12 @@
 .homepage-section {
-  padding-block: clamp(20px, 3vw, 36px);
+  padding-block: 40px;
 }
 
 .homepage-section[data-block="banner_list"] { padding: 0; }
 .homepage-section[data-block="shortcut_list"] { padding-block: 16px 8px; }
-.homepage-section[data-block="product_list"] .section-heading { margin-bottom: 16px; }
+.homepage-section[data-block="product_list"] .section-heading {
+  margin-bottom: clamp(10px, calc(5vw - 10px), 30px);
+}
 
 .homepage-section[data-surface="muted"] {
   background: rgb(0 0 0 / 30%);
@@ -126,11 +128,15 @@ a.homepage-banner:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--control-size);
-  padding: 8px 18px;
+  width: 194px;
+  max-width: 100%;
+  min-height: 35px;
+  padding: 4px 10px;
   border: 1px solid white;
   background: transparent;
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -171,7 +177,7 @@ a.homepage-banner:focus-visible,
 .homepage-view-all {
   display: flex;
   justify-content: center;
-  margin-top: 16px;
+  margin-top: 30px;
 }
 
 .homepage-product-row { position: relative; }
