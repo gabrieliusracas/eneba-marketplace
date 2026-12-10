@@ -1,5 +1,5 @@
 .homepage-section {
-  padding-block: 40px;
+  padding-block: calc(var(--spacing) * 10);
 }
 
 .homepage-section[data-block="banner_list"] { padding: 0; }
@@ -9,7 +9,7 @@
 }
 
 .homepage-section[data-surface="muted"] {
-  background: rgb(0 0 0 / 30%);
+  background: var(--color-panel-muted);
 }
 
 .homepage-campaigns {
@@ -59,12 +59,6 @@
 .homepage-banner p {
   margin-top: 6px;
   color: var(--color-navigation);
-}
-
-a.homepage-banner:focus-visible,
-.homepage-campaign-selectors button:focus-visible {
-  outline-color: white;
-  outline-offset: -4px;
 }
 
 .homepage-campaign-selectors {
@@ -125,23 +119,13 @@ a.homepage-banner:focus-visible,
 }
 
 .homepage-section-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 194px;
   max-width: 100%;
-  min-height: 35px;
-  padding: 4px 10px;
-  border: 1px solid white;
-  background: transparent;
-  font-size: 0.9375rem;
-  font-weight: 800;
+  padding: var(--spacing) 10px;
   line-height: 1;
   text-align: center;
   overflow-wrap: anywhere;
 }
-
-.homepage-section-link:hover { background: rgb(255 255 255 / 10%); }
 
 .homepage-shortcut {
   display: flex;
@@ -165,7 +149,6 @@ a.homepage-banner:focus-visible,
   height: 26px;
 }
 
-.homepage-shortcut:focus-visible { outline-color: white; }
 .homepage-shortcut:hover span { text-decoration: underline; }
 
 @media (hover: hover) {
@@ -180,10 +163,14 @@ a.homepage-banner:focus-visible,
   margin-top: 30px;
 }
 
-.homepage-product-row { position: relative; }
+.homepage-product-row {
+  position: relative;
+  isolation: isolate;
+}
 
 .homepage-rail-controls button {
   position: absolute;
+  z-index: 4;
   inset-block-start: 43%;
   transform: translateY(-50%);
   display: grid;
@@ -196,7 +183,6 @@ a.homepage-banner:focus-visible,
 
 .homepage-rail-controls button:first-child { inset-inline-start: 0; }
 .homepage-rail-controls button:last-child { inset-inline-end: 0; }
-.homepage-rail-controls button:focus-visible { outline-color: white; }
 
 .homepage-rail-controls button[aria-disabled="true"] {
   background: rgb(255 255 255 / 40%);

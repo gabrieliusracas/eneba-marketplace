@@ -23,13 +23,31 @@
   --color-storefront: #4618ac;
   --color-navigation: #dcd8e6;
   --color-action: #fad318;
+  --color-action-disabled: #b7a052;
+  --color-ink: #221900;
+  --color-panel: rgb(0 0 0 / 25%);
+  --color-panel-muted: rgb(0 0 0 / 30%);
+  --color-panel-raised: #351184;
+  --color-hover: rgb(255 255 255 / 12%);
+  --color-field-focus: color-mix(in srgb, var(--color-storefront) 80%, white);
+  --color-feedback-error: #ffcece;
+  --color-feedback-positive: #63e3c2;
+  --color-card: #21104b;
+  --color-card-hover: #29155b;
+  --color-card-border: #8060c8;
+  --color-card-border-hover: #a68bdf;
+  --color-image-fallback: #351984;
 }
 
 :root {
   --storefront-width: 1240px;
-  --storefront-gutter: 20px;
+  --storefront-gutter: calc(var(--spacing) * 5);
   --search-width: 550px;
   --control-size: 44px;
+  --control-size-compact: 35px;
+  --control-border: 1px solid var(--color-navigation);
+  --control-border-strong: 1px solid var(--color-white);
+  --focus-outline: 2px solid var(--color-white);
 }
 
 body {
@@ -39,11 +57,79 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset, 2px);
 }
 
-button { cursor: pointer; }
+.ui-focus-inset { --focus-offset: -4px; }
+
+button:enabled { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-size);
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+.ui-button-compact {
+  min-height: var(--control-size-compact);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.ui-button-text { text-decoration: underline; }
+.ui-button-secondary { border: var(--control-border-strong); }
+
+.ui-button-primary {
+  background: var(--color-action);
+  color: var(--color-ink);
+}
+
+.ui-button-primary:disabled { background: var(--color-action-disabled); }
+
+@media (hover: hover) {
+  :where(.ui-hover, .ui-button):not(:disabled, [aria-disabled="true"]):hover {
+    background-color: var(--color-hover);
+  }
+
+  .ui-button-primary:enabled:hover {
+    background-color: color-mix(in srgb, var(--color-action) 85%, white);
+  }
+}
+
+.ui-field {
+  width: 100%;
+  min-height: var(--control-size);
+  padding-inline: calc(var(--spacing) * 2);
+  border: var(--control-border);
+  background: var(--color-storefront);
+  color-scheme: dark;
+  font-size: 1rem;
+}
+
+.ui-field-error { color: var(--color-feedback-error); }
+
+.ui-field-group { border: var(--control-border-strong); }
+
+.ui-field:focus-visible,
+.ui-field-group:has(.ui-field-input:focus-visible) {
+  background-color: var(--color-field-focus);
+  border-color: var(--color-white);
+  outline: none;
+}
+
+.ui-field[aria-invalid="true"] { border-color: var(--color-feedback-error); }
+.ui-field-group .ui-field-input:focus-visible { outline: none; }
+
+@media (forced-colors: active) {
+  .ui-field:focus-visible,
+  .ui-field-group:has(.ui-field-input:focus-visible) {
+    border-color: Highlight;
+  }
+}
 
 .storefront-container {
   width: 100%;
@@ -92,8 +178,6 @@ button { cursor: pointer; }
   font-weight: 600;
 }
 
-.header-action:hover, .nav-links a:hover { background: rgb(255 255 255 / 12%); }
-
 .wordmark {
   flex: 1;
   min-width: 0;
@@ -119,7 +203,6 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-  border: 1px solid white;
   min-height: 55px;
 }
 
@@ -133,28 +216,15 @@ button { cursor: pointer; }
 
 .search-field input::placeholder { color: white; opacity: 1; }
 
-.search-field:has(input:focus-visible) {
-  background: rgb(255 255 255 / 14%);
-}
-
-.search-field input:focus-visible { outline: none; }
-
-.search-field button:focus-visible {
-  outline-color: white;
-  outline-offset: -4px;
-}
-
 .search-error {
   padding: 6px 10px;
-  background: #351184;
+  background: var(--color-panel-raised);
   font-size: 0.875rem;
 }
 
-.search-error button { min-height: var(--control-size); text-decoration: underline; }
-
 .storefront-nav {
   display: none;
-  background: rgb(0 0 0 / 25%);
+  background: var(--color-panel);
   color: var(--color-navigation);
 }
 

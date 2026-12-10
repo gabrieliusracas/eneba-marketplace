@@ -57,6 +57,11 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 
 Use the self-hosted Plus Jakarta Sans variable font and the shared Tailwind CSS 4 theme. Keep the font asset license alongside the files. Use named `lucide-react` imports for interface icons, with accessible names on icon-only controls. Use React Router in declarative mode and native Fetch through the same-origin API client. Keep shared settings and session state in memory.
 
+- Use the semantic colors, control borders, and focus conventions in `frontend/src/index.css` and Tailwind's existing spacing scale. Keep reusable values and interaction states in that stylesheet.
+- Reuse `ui-field` for inputs and native selects, `ui-button` with its existing variants for actions, and `ui-hover` for custom controls that use the standard hover fill. Keep component styles for layout and component-specific visuals.
+- Use the shared single-border focus treatment for form fields. Standalone fields use `ui-field`, and composite fields such as search use `ui-field-group` with `ui-field-input`. Keyboard focus changes the existing border and adds a fill tint. Keep invalid borders and inline errors visible, and avoid adding outlines or shadow rings to fields.
+- Use the shared focus outline for links and buttons. Use the inset variant where overflow would clip it, or apply the outline token to a visible proxy for a custom control.
+
 Build every page and shared component responsively from the start. Prefer mobile-first CSS and fluid layouts where appropriate. Choose breakpoints from observed layout transitions and use Tailwind defaults only where they fit.
 
 Focus visual discovery on the desktop experience using Chrome DevTools MCP. Use Playwright MCP to verify responsive layouts and interactions across screen sizes chosen for the feature and its layout transitions or edge cases. Check navigation, product grids, filters, forms, purchasing controls, content overflow, and touch-friendly interactions where applicable.

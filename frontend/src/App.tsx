@@ -44,7 +44,7 @@ export default function App() {
               <Route path="register" element={<h1 className="section-heading">Register</h1>} />
               <Route path="*" element={<>
                 <h1 className="section-heading">Page not found</h1>
-                <Link className="underline" to="/">Return to the storefront</Link>
+                <Link className="ui-button ui-button-text" to="/">Return to the storefront</Link>
               </>} />
             </Route>
           </Routes>

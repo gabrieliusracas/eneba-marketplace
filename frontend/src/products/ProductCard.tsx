@@ -36,8 +36,8 @@ export function ProductCard({ product, heading: Heading = 'h2' }: {
             : <><span>From</span>{' '}<strong>{formatEuro(price)}</strong></>}
         </p>
         <div className="product-card-actions">
-          <button type="button" disabled>Add to cart</button>
-          <Link to={destination} aria-label={`View offers for ${product.name}`}>View offers</Link>
+          <button type="button" className="ui-button ui-button-compact ui-button-primary" disabled>Add to cart</button>
+          <Link to={destination} className="ui-button ui-button-compact ui-button-secondary" aria-label={`View offers for ${product.name}`}>View offers</Link>
         </div>
       </div>
     </article>

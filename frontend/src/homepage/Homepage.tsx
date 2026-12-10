@@ -83,7 +83,7 @@ function FeaturedBanner({ banner, active }: { banner: Banner; active: boolean })
   )
 
   return destination
-    ? <Link to={destination} className="homepage-banner">{content}</Link>
+    ? <Link to={destination} className="homepage-banner ui-focus-inset">{content}</Link>
     : <div className="homepage-banner">{content}</div>
 }
 
@@ -104,7 +104,7 @@ function Campaigns({ banners, headingId }: { banners: Banner[]; headingId: strin
       {banners.length > 1 && (
         <div className="homepage-campaign-selectors" role="group" aria-labelledby={headingId}>
           {banners.map((banner) => (
-            <button type="button" key={banner.id} aria-pressed={banner.id === active.id}
+            <button type="button" className="ui-focus-inset" key={banner.id} aria-pressed={banner.id === active.id}
               onClick={() => setSelectedId(banner.id)}>{banner.title}</button>
           ))}
         </div>
@@ -138,7 +138,7 @@ function SectionContent({ block, headingId }: { block: HomepageBlock; headingId:
       <ProductRail headingId={headingId}>{cards}</ProductRail>
       {block.view_all && (
         <div className="homepage-view-all">
-          <HomepageLink destination={block.view_all} className="homepage-section-link" />
+          <HomepageLink destination={block.view_all} className="homepage-section-link ui-button ui-button-compact ui-button-secondary" />
         </div>
       )}
     </>
@@ -184,7 +184,7 @@ export function Homepage() {
       {read.status === 'error' && (
         <div className="storefront-container page-content">
           <p role="status">The storefront couldn’t load.</p>
-          <button type="button" className="min-h-11 underline"
+          <button type="button" className="ui-button ui-button-text"
             onClick={() => setRead({ status: 'loading' })}>Retry</button>
         </div>
       )}

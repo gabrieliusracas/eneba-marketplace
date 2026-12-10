@@ -45,7 +45,7 @@ function ProductDetailsContent({ product }: { product: ProductDetails }) {
         {product.offers.length === 0 ? <p>No seller offers available.</p> : (
           <ul className="grid gap-2" role="list">
             {product.offers.map((offer) => (
-              <li key={offer.id} className="flex flex-wrap items-center justify-between gap-3 bg-black/25 p-4 wrap-anywhere">
+              <li key={offer.id} className="flex flex-wrap items-center justify-between gap-3 bg-panel p-4 wrap-anywhere">
                 <span className="font-semibold">{offer.seller.name}</span>
                 <span>{offer.in_stock && offer.price_minor !== null ? formatEuro(offer.price_minor) : 'Out of stock'}</span>
               </li>
@@ -81,13 +81,13 @@ function ProductDetailsRead({ slug }: { slug: string }) {
   if (read.status === 'loading') return <p role="status">Loading product…</p>
   if (read.status === 'missing') return <>
     <h1 className="section-heading">Product not found</h1>
-    <Link className="underline" to="/catalog">Browse games</Link>
+    <Link className="ui-button ui-button-text" to="/catalog">Browse games</Link>
   </>
 
   return (
     <div>
       <p role="status">The product couldn’t load.</p>
-      <button type="button" className="min-h-11 underline"
+      <button type="button" className="ui-button ui-button-text"
         onClick={() => setRead({ status: 'loading' })}>Retry</button>
     </div>
   )
