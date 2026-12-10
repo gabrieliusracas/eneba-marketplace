@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Gamepad, Gamepad2, Monitor, Tablet, type LucideIcon } from 'lucide-react'
+import { Gamepad, Gamepad2, Monitor, Tablet, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { request, type Resource } from '../api/client'
 import { ProductCard } from '../products/ProductCard'
@@ -30,7 +30,6 @@ type HomepageBlock = { id: string; title: string } & (
   | {
     type: 'product_list'
     items: CatalogProduct[]
-    layout: 'grid' | 'rail'
     surface?: 'muted'
     view_all?: Destination
   }
@@ -60,7 +59,6 @@ function HomepageLink({ destination, className, icon: Icon }: {
   const content = <>
     {Icon && <Icon size={20} aria-hidden="true" />}
     <span>{destination.label}</span>
-    {!Icon && url && <ArrowRight size={20} aria-hidden="true" />}
   </>
 
   return url
@@ -132,9 +130,7 @@ function SectionContent({ block, headingId }: { block: HomepageBlock; headingId:
 
   return (
     <>
-      {block.layout === 'rail'
-        ? <ProductRail headingId={headingId}>{cards}</ProductRail>
-        : <ul className="product-grid" role="list">{cards}</ul>}
+      <ProductRail headingId={headingId}>{cards}</ProductRail>
       {block.view_all && (
         <div className="homepage-view-all">
           <HomepageLink destination={block.view_all} className="homepage-section-link" />

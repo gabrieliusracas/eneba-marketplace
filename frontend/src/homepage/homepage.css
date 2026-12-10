@@ -4,6 +4,7 @@
 
 .homepage-section[data-block="banner_list"] { padding: 0; }
 .homepage-section[data-block="shortcut_list"] { padding-block: 16px 8px; }
+.homepage-section[data-block="product_list"] .section-heading { margin-bottom: 16px; }
 
 .homepage-section[data-surface="muted"] {
   background: rgb(0 0 0 / 30%);
@@ -80,9 +81,7 @@ a.homepage-banner:focus-visible,
   margin-inline: auto;
 }
 
-.homepage-campaign-selectors button,
-.homepage-section-link,
-.homepage-rail-controls button {
+.homepage-campaign-selectors button {
   min-height: var(--control-size);
   border: 1px solid #8060c8;
   background: #251254;
@@ -104,14 +103,19 @@ a.homepage-banner:focus-visible,
 }
 
 .homepage-section-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 16px;
+  justify-content: center;
+  min-height: var(--control-size);
+  padding: 8px 18px;
+  border: 1px solid white;
+  background: transparent;
   font-weight: 700;
+  text-align: center;
   overflow-wrap: anywhere;
 }
+
+.homepage-section-link:hover { background: rgb(255 255 255 / 10%); }
 
 .homepage-shortcut {
   display: flex;
@@ -138,13 +142,6 @@ a.homepage-banner:focus-visible,
 .homepage-shortcut:focus-visible { outline-color: white; }
 .homepage-shortcut:hover span { text-decoration: underline; }
 
-.homepage-section-link svg { flex: none; }
-
-.homepage-section-link:hover,
-.homepage-rail-controls button:not([aria-disabled="true"]):hover {
-  border-color: var(--color-action);
-}
-
 @media (hover: hover) {
   .homepage-campaign-selectors button[aria-pressed="false"]:hover {
     box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 12%);
@@ -157,24 +154,43 @@ a.homepage-banner:focus-visible,
   margin-top: 16px;
 }
 
-.homepage-section-link { min-height: var(--control-size); }
-
-.homepage-rail-controls {
-  display: flex;
-  justify-content: end;
-  gap: 8px;
-  margin-bottom: 10px;
-}
+.homepage-product-row { position: relative; }
 
 .homepage-rail-controls button {
+  position: absolute;
+  inset-block-start: 43%;
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
-  min-width: var(--control-size);
+  width: 49px;
+  height: 55px;
+  background: rgb(255 255 255 / 70%);
+  color: black;
 }
 
+.homepage-rail-controls button:first-child { inset-inline-start: 0; }
+.homepage-rail-controls button:last-child { inset-inline-end: 0; }
+.homepage-rail-controls button:focus-visible { outline-color: white; }
+
 .homepage-rail-controls button[aria-disabled="true"] {
-  opacity: 0.5;
+  background: rgb(255 255 255 / 40%);
   cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .homepage-product-row:not(:hover):not(:has(:focus-visible)) .homepage-rail-controls button {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .homepage-product-row:not(:hover):not(:has(:focus-visible)) .product-grid.homepage-rail {
+    /* Keep scrollbar space reserved so hovering never moves content. */
+    scrollbar-color: transparent transparent;
+  }
+
+  .homepage-rail-controls button:not([aria-disabled="true"]):hover {
+    background: white;
+  }
 }
 
 @media (min-width: 768px) {
@@ -222,9 +238,10 @@ a.homepage-banner:focus-visible,
   .product-grid.homepage-rail {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: 200px;
+    grid-auto-columns: calc((100% - 60px) / 3.5);
     overflow-x: auto;
-    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: white transparent;
     scroll-behavior: smooth;
     scroll-snap-type: x proximity;
   }

@@ -31,7 +31,6 @@ class HomepageController extends Controller
                 'id' => 'best_sellers',
                 'type' => 'product_list',
                 'title' => 'Best sellers',
-                'layout' => 'rail',
                 'view_all' => ['label' => 'Browse all games', 'target_url' => '/catalog'],
                 'items' => CatalogProductResource::collection($this->bestSellers()->get())->resolve($request),
             ],
@@ -39,7 +38,6 @@ class HomepageController extends Controller
                 'id' => 'under_10_euros',
                 'type' => 'product_list',
                 'title' => 'Games under €10',
-                'layout' => 'grid',
                 'items' => CatalogProductResource::collection($this->gamesUnderTenEuros()->get())->resolve($request),
             ],
         ];

@@ -29,24 +29,26 @@ export function ProductRail({ headingId, children }: { headingId: string; childr
   const trackId = headingId + '-products'
 
   return (
-    <>
-      {scrollable && (
-        <div className="homepage-rail-controls">
-          <button type="button" aria-label="Previous products" aria-controls={trackId}
-            aria-disabled={!edges.previous} onClick={() => move('previous')}>
-            <ChevronLeft size={24} aria-hidden="true" />
-          </button>
-          <button type="button" aria-label="Next products" aria-controls={trackId}
-            aria-disabled={!edges.next} onClick={() => move('next')}>
-            <ChevronRight size={24} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+    <div className="homepage-product-row">
       <ul ref={track} id={trackId} className="product-grid homepage-rail" role="list"
         aria-labelledby={headingId} tabIndex={scrollable ? 0 : undefined}
         onScroll={(event) => updateEdges(event.currentTarget)}>
         {children}
       </ul>
-    </>
+      {scrollable && (
+        <div className="homepage-rail-controls">
+          <button type="button" aria-label="Previous products" aria-controls={trackId}
+            aria-disabled={!edges.previous} tabIndex={edges.previous ? 0 : -1}
+            onClick={() => move('previous')}>
+            <ChevronLeft size={26} aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Next products" aria-controls={trackId}
+            aria-disabled={!edges.next} tabIndex={edges.next ? 0 : -1}
+            onClick={() => move('next')}>
+            <ChevronRight size={26} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
