@@ -132,6 +132,17 @@ button { cursor: pointer; }
 
 .search-field input::placeholder { color: white; opacity: 1; }
 
+.search-field:has(input:focus-visible) {
+  background: rgb(255 255 255 / 14%);
+}
+
+.search-field input:focus-visible { outline: none; }
+
+.search-field button:focus-visible {
+  outline-color: white;
+  outline-offset: -4px;
+}
+
 .search-error {
   padding: 6px 10px;
   background: #351184;

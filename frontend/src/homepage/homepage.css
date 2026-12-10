@@ -71,10 +71,9 @@
   color: var(--color-action);
 }
 
-a.homepage-banner:hover { border-color: var(--color-action); }
-
 a.homepage-banner:focus-visible,
 .homepage-campaign-selectors button:focus-visible {
+  outline-color: white;
   outline-offset: -4px;
 }
 
@@ -113,7 +112,7 @@ a.homepage-banner:focus-visible,
 }
 
 .homepage-campaign-selectors button[aria-pressed="true"] {
-  border-color: var(--color-action);
+  border-color: #b69aec;
   background: #35206e;
 }
 
@@ -145,9 +144,14 @@ a.homepage-banner:focus-visible,
 
 .homepage-shortcut:hover,
 .homepage-section-link:hover,
-.homepage-campaign-selectors button:hover,
 .homepage-rail-controls button:not([aria-disabled="true"]):hover {
   border-color: var(--color-action);
+}
+
+@media (hover: hover) {
+  .homepage-campaign-selectors button[aria-pressed="false"]:hover {
+    box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 12%);
+  }
 }
 
 .homepage-view-all {
@@ -178,16 +182,13 @@ a.homepage-banner:focus-visible,
 
 @media (min-width: 768px) {
   .homepage-campaigns:has(.homepage-campaign-selectors) {
-    grid-template-columns: minmax(0, 1fr) fit-content(36%);
+    grid-template-columns: minmax(0, 1fr) min(36%, 520px);
   }
 
   .homepage-campaign-selectors {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(86px, 1fr);
-    width: clamp(173px, 18vw, 265px);
-    max-width: 36vw;
-    overflow-x: auto;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   .homepage-campaign-selectors button {
