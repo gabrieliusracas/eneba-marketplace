@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Menu, Search, ShoppingCart, X } from 'lucide-react'
+import { Menu, Search, X } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { useCart } from '../cart/cart'
+import { HeaderCart } from '../cart/HeaderCart'
 import { HeaderAccount } from '../auth/HeaderAccount'
 import { authUrl } from '../auth/authNavigation'
 import { useSession } from './session'
@@ -22,8 +22,6 @@ export function StorefrontHeader() {
 
 function Header({ submittedQuery, destination }: { submittedQuery: string; destination: string }) {
   const navigate = useNavigate()
-  const { items } = useCart()
-  const cartCount = items.reduce((count, item) => count + item.quantity, 0)
   const { session } = useSession()
   const { settings, pending, failed, refresh } = useSettings()
   const [query, setQuery] = useState(submittedQuery)
@@ -147,11 +145,10 @@ function Header({ submittedQuery, destination }: { submittedQuery: string; desti
           {expanded && <SearchSuggestions query={value} products={products} active={active}
             onChoose={chooseSuggestion} />}
         </form>
-        <Link to="/cart" className="header-action header-cart ui-hover"
-          aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}>
-          <ShoppingCart aria-hidden="true" />
-          {cartCount > 0 && <span className="header-cart-count" aria-hidden="true">{cartCount}</span>}
-        </Link>
+        <HeaderCart onOpen={() => {
+          setPanel(null)
+          closeSuggestions()
+        }} />
         <HeaderAccount destination={destination} onOpen={() => {
           setPanel(null)
           closeSuggestions()

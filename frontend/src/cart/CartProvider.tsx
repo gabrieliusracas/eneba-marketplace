@@ -1,10 +1,10 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import { ApiError } from '../api/client'
 import { useSettings } from '../app/settings'
 import { formatEuro } from '../products/catalogProduct'
 import { CartContext, cartStorageKey, previewCart, readCart, type CartLine } from './cart'
+import { CartConfirmation } from './CartConfirmation'
 import './cart.css'
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -117,7 +117,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const priceChange = line.unit_price_minor === shownPrice
         ? ''
         : ` The current unit price is ${formatEuro(line.unit_price_minor)}. Review it in your cart.`
-      setNotice({ message: `Added ${name} to cart (${quantity} from this seller).${priceChange}`, success: true })
+      setNotice({ message: `${name}.${priceChange}`, success: true })
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) refresh()
       setNotice({ message: error instanceof ApiError && error.status === 404
@@ -132,15 +132,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider value={{ items, prices, busy, add, setQuantity, rememberPrices, acceptPrice }}>
       {children}
-      <div className={notice ? 'cart-notice' : 'sr-only'}>
-        <p role="status">{notice?.message}</p>
-        {notice && (
-          <>
-            {notice.success && <Link to="/cart" className="ui-button ui-button-text" onClick={() => setNotice(undefined)}>View cart</Link>}
-            <button type="button" className="ui-button ui-hover" aria-label="Dismiss cart message"
-              onClick={() => setNotice(undefined)}><X size={20} aria-hidden="true" /></button>
-          </>
-        )}
+      {notice?.success && <CartConfirmation message={notice.message}
+        count={items.reduce((count, item) => count + item.quantity, 0)} dismiss={() => setNotice(undefined)} />}
+      <div className={notice && !notice.success ? 'cart-notice' : 'sr-only'}>
+        <p role="status">{notice?.success ? undefined : notice?.message}</p>
+        {notice && !notice.success && <button type="button" className="ui-button ui-hover" aria-label="Dismiss cart message"
+          onClick={() => setNotice(undefined)}><X size={20} aria-hidden="true" /></button>}
       </div>
     </CartContext.Provider>
   )
