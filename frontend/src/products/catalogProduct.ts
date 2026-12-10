@@ -5,6 +5,14 @@ export const platformLabels = {
   nintendo_switch: 'Nintendo Switch',
 }
 
+export const regionLabels = { global: 'Global', europe: 'Europe' }
+
+const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
+
+export function formatEuro(minor: number) {
+  return euro.format(minor / 100)
+}
+
 export type CatalogProduct = {
   id: number
   slug: string

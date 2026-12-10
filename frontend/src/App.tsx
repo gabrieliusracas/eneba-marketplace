@@ -4,6 +4,7 @@ import { SessionProvider } from './app/SessionProvider'
 import { SettingsProvider } from './app/SettingsProvider'
 import { StorefrontHeader } from './app/StorefrontHeader'
 import { CatalogPage } from './products/CatalogPage'
+import { ProductDetailsPage } from './products/ProductDetailsPage'
 import { Homepage } from './homepage/Homepage'
 
 function StorefrontLayout() {
@@ -37,6 +38,7 @@ export default function App() {
             <Route element={<StorefrontLayout />}>
               <Route index element={<Homepage />} />
               <Route path="catalog" element={<CatalogPage />} />
+              <Route path="products/:slug" element={<ProductDetailsPage />} />
               <Route path="cart" element={<h1 className="section-heading">Cart</h1>} />
               <Route path="login" element={<h1 className="section-heading">Sign in</h1>} />
               <Route path="register" element={<h1 className="section-heading">Register</h1>} />

@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { ImageOff } from 'lucide-react'
-import { platformLabels, type CatalogProduct } from './catalogProduct'
+import { Link } from 'react-router'
+import { formatEuro, platformLabels, regionLabels, type CatalogProduct } from './catalogProduct'
 import './product-card.css'
 
-const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
-const regionLabels = { global: 'Global', europe: 'Europe' }
-
-function ProductCover({ src }: { src: string }) {
+export function ProductCover({ src }: { src: string }) {
   const [failed, setFailed] = useState(false)
 
   return src.trim() && !failed
@@ -19,9 +17,12 @@ export function ProductCard({ product, heading: Heading = 'h2' }: {
   heading?: 'h2' | 'h3'
 }) {
   const price = product.lowest_price_minor
+  const destination = '/products/' + encodeURIComponent(product.slug)
 
   return (
     <article className="product-card">
+      <Link className="product-card-link" to={destination}
+        aria-label={`${product.name}, ${platformLabels[product.platform]}, ${regionLabels[product.region]}`} />
       <div className="product-card-cover">
         <ProductCover key={product.image_url} src={product.image_url} />
         <span className="product-card-platform">{platformLabels[product.platform]}</span>
@@ -32,8 +33,12 @@ export function ProductCard({ product, heading: Heading = 'h2' }: {
         <p className="product-card-price">
           {price === null
             ? <span>Unavailable</span>
-            : <><span>From</span>{' '}<strong>{euro.format(price / 100)}</strong></>}
+            : <><span>From</span>{' '}<strong>{formatEuro(price)}</strong></>}
         </p>
+        <div className="product-card-actions">
+          <button type="button" disabled>Add to cart</button>
+          <Link to={destination} aria-label={`View offers for ${product.name}`}>View offers</Link>
+        </div>
       </div>
     </article>
   )

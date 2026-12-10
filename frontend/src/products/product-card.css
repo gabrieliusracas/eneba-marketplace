@@ -5,17 +5,36 @@
 }
 
 .product-card {
+  position: relative;
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
+  grid-template-columns: 70px minmax(0, 1fr);
   height: 100%;
-  background: #251254;
+  min-height: 143px;
+  background: #21104b;
   border: 1px solid #8060c8;
+}
+
+.product-card-link {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.product-card-link:focus-visible { outline: none; }
+.product-card:has(> .product-card-link:focus-visible)::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  outline: 2px solid white;
+  outline-offset: -3px;
+  pointer-events: none;
+  content: "";
 }
 
 @media (hover: hover) and (pointer: fine) {
   .product-card:hover {
-    background: #2e1768;
-    border-color: #b69aec;
+    background: #29155b;
+    border-color: #a68bdf;
   }
 }
 
@@ -27,7 +46,9 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 126px;
+  align-self: start;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
   background: #351984;
   color: var(--color-navigation);
 }
@@ -47,11 +68,11 @@
   place-items: center;
   min-height: 22px;
   padding: 3px 4px;
-  background: rgb(0 0 0 / 65%);
+  background: rgb(0 0 0 / 55%);
   color: white;
   font-size: 0.625rem;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1;
   text-align: center;
 }
 
@@ -87,9 +108,11 @@
 .product-card-price strong {
   display: block;
   color: white;
-  font-size: 1.25rem;
-  line-height: 1.25;
+  font-size: 1.375rem;
+  line-height: 1;
 }
+
+.product-card-actions { display: none; }
 
 @media (min-width: 601px) {
   .product-grid {
@@ -103,10 +126,120 @@
   }
 
   .product-card-cover {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 10 / 11;
+  }
+
+  .product-card-cover img {
+    height: auto;
+    aspect-ratio: 5 / 7;
   }
 
   .product-card-body {
     padding: 15px;
+  }
+
+  .product-card-name,
+  .product-card-region,
+  .product-card-price {
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  .product-card-name { line-height: 1.5; }
+  .product-card-region { line-height: 1; }
+
+  .product-card-price {
+    display: grid;
+    gap: 5px;
+    line-height: 1;
+    padding-block: 8px 5px;
+  }
+
+  .product-card-actions {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .product-card-actions > * {
+    display: grid;
+    place-items: center;
+    min-height: 35px;
+    padding: 5px 8px;
+    font-size: 0.9375rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .product-card-actions button {
+    background: #b7a052;
+    color: #221900;
+    cursor: not-allowed;
+  }
+
+  .product-card-actions a { border: 1px solid white; }
+  .product-card-actions a:hover { background: rgb(255 255 255 / 12%); }
+  .product-card-actions a:focus-visible { outline-color: white; }
+}
+
+@media (min-width: 601px) and (hover: hover) and (pointer: fine) {
+  .product-card {
+    --product-card-travel: 96px;
+    overflow: clip;
+  }
+
+  .product-card .product-card-cover {
+    /* The moving body masks a stationary cover. Reserve its hover height in the grid. */
+    box-sizing: content-box;
+    padding-block-end: var(--product-card-travel);
+    margin-block-end: calc(-1 * var(--product-card-travel));
+  }
+
+  .product-card .product-card-cover img { min-height: 100%; }
+
+  .product-card-body {
+    z-index: 2;
+    background: inherit;
+    pointer-events: none;
+    transform: translateY(var(--product-card-travel));
+  }
+
+  .product-card-actions {
+    visibility: hidden;
+  }
+
+  .product-card:hover .product-card-body,
+  .product-card:focus-within .product-card-body {
+    transform: translateY(0);
+  }
+
+  .product-card:hover .product-card-platform,
+  .product-card:focus-within .product-card-platform {
+    transform: translateY(calc(-1 * var(--product-card-travel)));
+  }
+
+  .product-card:hover .product-card-actions,
+  .product-card:focus-within .product-card-actions {
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 601px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .product-card-body,
+  .product-card-platform {
+    transition: transform 300ms ease-in-out;
+  }
+
+  .product-card-actions {
+    transition: visibility 0s linear 300ms;
+  }
+
+  .product-card:hover .product-card-actions,
+  .product-card:focus-within .product-card-actions {
+    transition-delay: 0s;
   }
 }
