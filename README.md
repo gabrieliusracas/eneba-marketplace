@@ -24,7 +24,7 @@ Run initialization once for a fresh Compose database. It creates a persistent
 Laravel app key, applies migrations, seeds the demo data, and prints the
 generated password for `reviewer@example.test`. Keep that password locally.
 
-Open http://localhost:5173 for the React scaffold or
+Open http://localhost:5173 for the React storefront shell or
 http://localhost:5173/api/products for the seeded API. Vite proxies Laravel
 and Sanctum requests through the same browser origin. The marketplace UI is
 still pending.
@@ -87,9 +87,10 @@ Use the same origin for the browser and Laravel in production. Set
 When testing locally on a different first-party host or port, add that
 host and port to `SANCTUM_STATEFUL_DOMAINS`.
 
-React owns the browser pages at `GET /login` and `GET /register`. Vite
+React owns browser GET and HEAD requests for `/login` and `/register`. Vite
 forwards `POST /login` and `POST /register` to Laravel on the same origin.
-Production routing should keep the same method split.
+Production routing should keep the same method split and serve the SPA entry
+point for storefront routes, including direct navigation and reloads.
 
 With native Fetch, send `Accept: application/json` and use same-origin
 credentials. First call `GET /sanctum/csrf-cookie`. For each POST, read

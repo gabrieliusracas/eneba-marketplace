@@ -55,6 +55,8 @@ Out of scope: seller/admin dashboards, real payments, refunds, inventory reserva
 
 `docs/frontend-design-reference.md` is the primary reference for frontend visual conventions. It records the approved Stage C findings and proposed conventions for the shared storefront. Consult and reuse its findings before inspecting the reference site again. Expand it as individual pages are analyzed and implemented, recording verified measurements, component specifications, responsive behavior, source URLs, and intentional deviations from Eneba.
 
+Use the self-hosted Plus Jakarta Sans variable font and the shared Tailwind CSS 4 theme. Keep the font asset license alongside the files. Use named `lucide-react` imports for interface icons, with accessible names on icon-only controls. Use React Router in declarative mode and native Fetch through the same-origin API client. Keep shared settings and session state in memory.
+
 Build every page and shared component responsively from the start. Prefer mobile-first CSS and fluid layouts where appropriate. Choose breakpoints from observed layout transitions and use Tailwind defaults only where they fit.
 
 Focus visual discovery on the desktop experience using Chrome DevTools MCP. Use Playwright MCP to verify responsive layouts and interactions across screen sizes chosen for the feature and its layout transitions or edge cases. Check navigation, product grids, filters, forms, purchasing controls, content overflow, and touch-friendly interactions where applicable.
@@ -83,4 +85,4 @@ Evaluate frontend work for consistency with the approved visual reference, respo
 
 ## Current milestone
 
-Stage C — Global Visual Discovery is complete and approved. Frontend Foundation is the next milestone and begins when explicitly requested. Page-specific discovery and public deployment remain separate milestones.
+Stage C — Global Visual Discovery is complete and approved. Frontend Foundation is implemented and awaiting candidate review. Page-specific discovery and public deployment remain separate milestones.
