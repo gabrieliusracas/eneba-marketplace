@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ImageOff } from 'lucide-react'
 import { Link } from 'react-router'
+import { AddToCartButton } from '../cart/AddToCartButton'
 import { formatEuro, platformLabels, regionLabels, type CatalogProduct } from './catalogProduct'
 import './product-card.css'
 
@@ -36,7 +37,7 @@ export function ProductCard({ product, heading: Heading = 'h2' }: {
             : <><span>From</span>{' '}<strong>{formatEuro(price)}</strong></>}
         </p>
         <div className="product-card-actions">
-          <button type="button" className="ui-button ui-button-compact ui-button-primary" disabled>Add to cart</button>
+          <AddToCartButton name={product.name} price={price} source={{ slug: product.slug }} compact />
           <Link to={destination} className="ui-button ui-button-compact ui-button-secondary" aria-label={`View offers for ${product.name}`}>View offers</Link>
         </div>
       </div>

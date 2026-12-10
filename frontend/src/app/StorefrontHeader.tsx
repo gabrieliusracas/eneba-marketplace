@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useCart } from '../cart/cart'
 import { useSession } from './session'
 import { useSettings } from './settings'
 import { platformLabels } from '../products/catalogProduct'
@@ -18,6 +19,8 @@ export function StorefrontHeader() {
 
 function Header({ submittedQuery }: { submittedQuery: string }) {
   const navigate = useNavigate()
+  const { items } = useCart()
+  const cartCount = items.reduce((count, item) => count + item.quantity, 0)
   const { session, refresh: refreshSession } = useSession()
   const { settings, pending, failed, refresh } = useSettings()
   const [query, setQuery] = useState(submittedQuery)
@@ -141,8 +144,10 @@ function Header({ submittedQuery }: { submittedQuery: string }) {
           {expanded && <SearchSuggestions query={value} products={products} active={active}
             onChoose={chooseSuggestion} />}
         </form>
-        <Link to="/cart" className="header-action ui-hover" aria-label="Cart">
+        <Link to="/cart" className="header-action header-cart ui-hover"
+          aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}>
           <ShoppingCart aria-hidden="true" />
+          {cartCount > 0 && <span className="header-cart-count" aria-hidden="true">{cartCount}</span>}
         </Link>
         <div className="account">
           {session.status === 'guest' && <>

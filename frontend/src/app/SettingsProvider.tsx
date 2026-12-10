@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { request, type Resource } from '../api/client'
 import { SettingsContext, type Settings, type SettingsState } from './settings'
 
@@ -25,9 +25,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return () => { active = false }
   }, [pending])
 
-  function refresh() {
+  const refresh = useCallback(() => {
     setState((current) => current.pending ? current : { ...current, pending: true, failed: false })
-  }
+  }, [])
 
   return <SettingsContext.Provider value={{ ...state, refresh }}>{children}</SettingsContext.Provider>
 }

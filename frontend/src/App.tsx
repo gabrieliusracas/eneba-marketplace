@@ -3,6 +3,8 @@ import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-r
 import { SessionProvider } from './app/SessionProvider'
 import { SettingsProvider } from './app/SettingsProvider'
 import { StorefrontHeader } from './app/StorefrontHeader'
+import { CartPage } from './cart/CartPage'
+import { CartProvider } from './cart/CartProvider'
 import { CatalogPage } from './products/CatalogPage'
 import { ProductDetailsPage } from './products/ProductDetailsPage'
 import { Homepage } from './homepage/Homepage'
@@ -34,20 +36,22 @@ export default function App() {
     <BrowserRouter>
       <SessionProvider>
         <SettingsProvider>
-          <Routes>
-            <Route element={<StorefrontLayout />}>
-              <Route index element={<Homepage />} />
-              <Route path="catalog" element={<CatalogPage />} />
-              <Route path="products/:slug" element={<ProductDetailsPage />} />
-              <Route path="cart" element={<h1 className="section-heading">Cart</h1>} />
-              <Route path="login" element={<h1 className="section-heading">Sign in</h1>} />
-              <Route path="register" element={<h1 className="section-heading">Register</h1>} />
-              <Route path="*" element={<>
-                <h1 className="section-heading">Page not found</h1>
-                <Link className="ui-button ui-button-text" to="/">Return to the storefront</Link>
-              </>} />
-            </Route>
-          </Routes>
+          <CartProvider>
+            <Routes>
+              <Route element={<StorefrontLayout />}>
+                <Route index element={<Homepage />} />
+                <Route path="catalog" element={<CatalogPage />} />
+                <Route path="products/:slug" element={<ProductDetailsPage />} />
+                <Route path="cart" element={<CartPage />} />
+                <Route path="login" element={<h1 className="section-heading">Sign in</h1>} />
+                <Route path="register" element={<h1 className="section-heading">Register</h1>} />
+                <Route path="*" element={<>
+                  <h1 className="section-heading">Page not found</h1>
+                  <Link className="ui-button ui-button-text" to="/">Return to the storefront</Link>
+                </>} />
+              </Route>
+            </Routes>
+          </CartProvider>
         </SettingsProvider>
       </SessionProvider>
     </BrowserRouter>

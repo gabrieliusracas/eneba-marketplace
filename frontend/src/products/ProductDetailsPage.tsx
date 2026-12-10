@@ -1,7 +1,8 @@
-import { ArrowLeft, Gamepad2, Globe2, KeyRound, ShoppingCart } from 'lucide-react'
+import { ArrowLeft, Gamepad2, Globe2, KeyRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError, request, type Resource } from '../api/client'
+import { AddToCartButton } from '../cart/AddToCartButton'
 import { ProductCover } from './ProductCard'
 import { formatEuro, platformLabels, regionLabels, type CatalogProduct } from './catalogProduct'
 import './product-details.css'
@@ -20,16 +21,6 @@ type ProductDetails = CatalogProduct & {
 type ProductRead =
   | { status: 'loading' | 'error' | 'missing' }
   | { status: 'ready'; product: ProductDetails }
-
-function AddToCartButton({ seller }: { seller: string }) {
-  return (
-    <button type="button" className="ui-button ui-button-primary gap-2 px-4 font-bold"
-      aria-label={'Add to cart from ' + seller} disabled>
-      <ShoppingCart size={18} aria-hidden="true" />
-      Add to cart
-    </button>
-  )
-}
 
 function ProductDetailsContent({ product }: { product: ProductDetails }) {
   const lowestOffer = product.offers.find((offer) => offer.in_stock && offer.price_minor !== null)
@@ -71,7 +62,8 @@ function ProductDetailsContent({ product }: { product: ProductDetails }) {
                 <p className="my-1 text-4xl leading-tight font-extrabold">{formatEuro(lowestOffer.price_minor)}</p>
                 <p className="text-sm text-navigation">Sold by {lowestOffer.seller.name}</p>
               </div>
-              <AddToCartButton seller={lowestOffer.seller.name} />
+              <AddToCartButton name={product.name} price={lowestOffer.price_minor}
+                source={{ offerId: lowestOffer.id, seller: lowestOffer.seller.name }} />
             </>
           ) : (
             <>
@@ -102,7 +94,8 @@ function ProductDetailsContent({ product }: { product: ProductDetails }) {
                   {price !== null && (
                     <>
                       <p className="text-xl font-extrabold">{formatEuro(price)}</p>
-                      <AddToCartButton seller={offer.seller.name} />
+                      <AddToCartButton name={product.name} price={price}
+                        source={{ offerId: offer.id, seller: offer.seller.name }} />
                     </>
                   )}
                 </li>
