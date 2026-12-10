@@ -30,7 +30,7 @@ Catalog products have `id`, `slug`, `name`, `platform`, `region`, `image_url`, n
 | --- | --- |
 | `banner_list` (`banners`) | Database banners ordered by position. Items have `id`, `title`, nullable `subtitle`, `image_url`, and `target_url`. |
 | `shortcut_list` (`platforms`) | One link per supported platform present in the product catalog, in configured order. Items have `id`, `label`, and `target_url`. |
-| `product_list` (`best_sellers`, `under_10_euros`) | Items use catalog products. `layout` is `grid` or `rail`. Optional `surface: "muted"` selects a darker band. Optional `view_all` contains `label` and `target_url`. Best sellers are capped at 15 and deals at 5 by default. |
+| `product_list` (`best_sellers`, `under_10_euros`) | Items use catalog products. `layout` is `grid` or `rail`. The API assigns `surface: "muted"` to every second nonempty product block. Optional `view_all` contains `label` and `target_url`. Best sellers are capped at 15 and deals at 5 by default. |
 
 ## Cart and checkout
 

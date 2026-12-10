@@ -80,7 +80,6 @@ function FeaturedBanner({ banner }: { banner: Banner }) {
         <h3>{banner.title}</h3>
         {banner.subtitle && <p>{banner.subtitle}</p>}
       </div>
-      {destination && <ArrowRight size={24} aria-hidden="true" />}
     </>
   )
 
@@ -151,7 +150,7 @@ function HomepageSection({ block }: { block: HomepageBlock }) {
 
   return (
     <section className="homepage-section" data-block={block.type} data-surface={surface} aria-labelledby={headingId}>
-      <div className={block.type === 'banner_list' ? 'homepage-campaign-width' : 'storefront-container'}>
+      <div className={block.type === 'banner_list' ? undefined : 'storefront-container'}>
         <h2 id={headingId} className={block.type === 'product_list' ? 'section-heading' : 'sr-only'}>{block.title}</h2>
         <SectionContent block={block} headingId={headingId} />
       </div>

@@ -32,7 +32,6 @@ class HomepageController extends Controller
                 'type' => 'product_list',
                 'title' => 'Best sellers',
                 'layout' => 'rail',
-                'surface' => 'muted',
                 'view_all' => ['label' => 'Browse all games', 'target_url' => '/catalog'],
                 'items' => CatalogProductResource::collection($this->bestSellers()->get())->resolve($request),
             ],
@@ -45,9 +44,20 @@ class HomepageController extends Controller
             ],
         ];
 
-        return response()->json([
-            'data' => array_values(array_filter($blocks, fn (array $block) => $block['items'] !== [])),
-        ]);
+        $blocks = array_values(array_filter($blocks, fn (array $block) => $block['items'] !== []));
+        $useMutedSurface = false;
+        foreach ($blocks as $index => $block) {
+            if ($block['type'] !== 'product_list') {
+                continue;
+            }
+
+            if ($useMutedSurface) {
+                $blocks[$index]['surface'] = 'muted';
+            }
+            $useMutedSurface = ! $useMutedSurface;
+        }
+
+        return response()->json(['data' => $blocks]);
     }
 
     private function platformShortcuts(): array

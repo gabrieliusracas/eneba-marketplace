@@ -45,12 +45,20 @@ class HomepageTest extends PostgresTestCase
             ->assertJsonPath('data.1.items.0.label', 'Steam')
             ->assertJsonPath('data.1.items.0.target_url', '/catalog?platform=steam')
             ->assertJsonPath('data.2.layout', 'rail')
-            ->assertJsonPath('data.2.surface', 'muted')
+            ->assertJsonMissingPath('data.2.surface')
             ->assertJsonPath('data.2.view_all.target_url', '/catalog')
             ->assertJsonCount(2, 'data.2.items')
             ->assertJsonPath('data.2.items.0.slug', 'hades-steam-global')
             ->assertJsonPath('data.3.layout', 'grid')
+            ->assertJsonPath('data.3.surface', 'muted')
             ->assertJsonCount(1, 'data.3.items')
             ->assertJsonPath('data.3.items.0.lowest_price_minor', 699);
+
+        config(['marketplace.homepage.best_sellers_limit' => 0]);
+
+        $this->getJson('/api/homepage')->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.2.id', 'under_10_euros')
+            ->assertJsonMissingPath('data.2.surface');
     }
 }
