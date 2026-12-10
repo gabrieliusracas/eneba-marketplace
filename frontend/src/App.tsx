@@ -9,6 +9,7 @@ import { CartPage } from './cart/CartPage'
 import { CartProvider } from './cart/CartProvider'
 import { CheckoutPage } from './checkout/CheckoutPage'
 import { OrderConfirmationPage } from './checkout/OrderConfirmationPage'
+import { OrderHistoryPage } from './checkout/OrderHistoryPage'
 import { CatalogPage } from './products/CatalogPage'
 import { ProductDetailsPage } from './products/ProductDetailsPage'
 import { Homepage } from './homepage/Homepage'
@@ -49,6 +50,7 @@ export default function App() {
                 <Route path="cart" element={<CartPage />} />
                 <Route element={<RequireSession />}>
                   <Route path="checkout" element={<CheckoutPage />} />
+                  <Route path="orders" element={<OrderHistoryPage />} />
                   <Route path="orders/:id" element={<OrderConfirmationPage />} />
                 </Route>
                 <Route path="login" element={<AuthPage key="login" />} />

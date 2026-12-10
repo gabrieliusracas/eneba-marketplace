@@ -78,7 +78,7 @@ function Checkout({ accountId }: { accountId: number }) {
       if (!mounted.current) return
       finishPurchase(accountId, attempt.key, true)
       sessionStorage.removeItem(storageKey)
-      void navigate('/orders/' + orderId, { replace: true })
+      void navigate('/orders/' + orderId, { replace: true, state: { confirmedBy: accountId } })
     } catch (error) {
       if (!mounted.current) return
       if ((!recovering && !dispatched) || definitiveRejection(error, recovering)) {

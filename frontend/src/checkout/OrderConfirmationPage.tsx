@@ -1,24 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Check, CheckCircle, Copy } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { ApiError, request, type Resource } from '../api/client'
 import { useSession } from '../app/session'
 import { CheckoutSteps } from '../cart/CheckoutSteps'
-import { formatEuro } from '../products/catalogProduct'
 import type { Order } from './checkout'
 import { CheckoutProduct } from './CheckoutProduct'
-
-const orderDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+import { formatOrderAmount, orderDate } from './orderDisplay'
 
 export function OrderConfirmationPage() {
   const { id } = useParams()
   const { session } = useSession()
+  const { state } = useLocation()
   return session.status === 'authenticated'
-    ? <OrderConfirmation key={session.account.id + ':' + id} id={id ?? ''} />
+    ? <OrderConfirmation key={session.account.id + ':' + id} id={id ?? ''}
+        confirmed={state?.confirmedBy === session.account.id} />
     : null
 }
 
-function OrderConfirmation({ id }: { id: string }) {
+function OrderConfirmation({ id, confirmed }: { id: string; confirmed: boolean }) {
   const [revision, setRevision] = useState(0)
   const [result, setResult] = useState<{ order?: Order; error?: 'missing' | 'failed' }>()
   const valid = /^[1-9][0-9]*$/.test(id)
@@ -37,10 +37,14 @@ function OrderConfirmation({ id }: { id: string }) {
     return () => controller.abort()
   }, [id, valid, revision])
 
+  const order = result?.order
+
   return (
     <div className="cart-page">
-      <CheckoutSteps current="Get your product" />
-      <h1 className="section-heading mb-4">{result?.order ? 'Order confirmed' : 'Order confirmation'}</h1>
+      {confirmed && <CheckoutSteps current="Get your product" />}
+      <h1 className="section-heading mb-4">
+        {confirmed ? (order ? 'Order confirmed' : 'Order confirmation') : 'Order details'}
+      </h1>
       {!valid || result?.error === 'missing' ? <p role="alert">This order could not be found.</p>
         : result?.error === 'failed' ? <div className="cart-items grid gap-3">
           <p role="alert">The order could not load.</p>
@@ -48,26 +52,33 @@ function OrderConfirmation({ id }: { id: string }) {
             setResult(undefined)
             setRevision((value) => value + 1)
           }}>Retry</button>
-        </div> : !result?.order ? <p role="status">Loading your order…</p> : (
+        </div> : !order ? <p role="status">Loading your order…</p> : (
           <section className="cart-items grid gap-4" aria-labelledby="digital-keys-title">
             <div className="flex flex-wrap items-center gap-2">
-              <CheckCircle className="text-feedback-positive" aria-hidden="true" />
-              <p>Order #{result.order.id} · <time dateTime={result.order.created_at}>
-                {orderDate.format(new Date(result.order.created_at))}
-              </time> · {formatEuro(result.order.total_minor)}</p>
+              {confirmed && <CheckCircle className="text-feedback-positive" aria-hidden="true" />}
+              <p>Order #{order.id} · <time dateTime={order.created_at}>
+                {orderDate.format(new Date(order.created_at))}
+              </time> · {formatOrderAmount(order.total_minor, order.currency_code)}</p>
             </div>
             <h2 id="digital-keys-title" className="text-lg font-extrabold">Your digital keys</h2>
             <ul className="grid gap-3">
-              {result.order.items.map(({ code, product }, index) => (
+              {order.items.map(({ code, product, unit_price_minor }, index) => (
                 <li key={code} className="grid min-w-0 gap-2 bg-panel p-3">
-                  <CheckoutProduct product={product} />
+                  <CheckoutProduct product={product}>
+                    <p className="text-sm">Paid {formatOrderAmount(unit_price_minor, order.currency_code)}</p>
+                  </CheckoutProduct>
                   <KeyCopy code={code} number={index + 1} productName={product.name} />
                 </li>
               ))}
             </ul>
           </section>
         )}
-      <Link className="ui-button ui-button-secondary mt-4" to="/catalog">Continue shopping</Link>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link className="ui-button ui-button-secondary" to="/orders">
+          {confirmed ? 'Order history' : 'Back to order history'}
+        </Link>
+        {confirmed && <Link className="ui-button ui-button-secondary" to="/catalog">Continue shopping</Link>}
+      </div>
     </div>
   )
 }

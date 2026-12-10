@@ -9,8 +9,9 @@ export type Attempt = { key: string; items: CheckoutItem[] }
 export type Order = {
   id: number
   created_at: string
+  currency_code: string
   total_minor: number
-  items: { code: string; product: NonNullable<CartLine['product']> }[]
+  items: { code: string; unit_price_minor: number; product: NonNullable<CartLine['product']> }[]
 }
 
 export function attemptStorage(accountId: number) {

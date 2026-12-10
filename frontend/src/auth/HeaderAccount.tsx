@@ -78,6 +78,9 @@ export function HeaderAccount({ destination, onOpen }: { destination: string; on
         {open && <section id="header-account-panel" aria-label="Your account"
           className="absolute top-full right-0 z-10 grid w-64 max-w-[calc(100vw-40px)] gap-3 bg-panel-raised p-4 shadow-lg">
           <p className="font-bold wrap-anywhere">{session.account.name}</p>
+          <Link className="ui-button ui-button-secondary font-bold" to="/orders" onClick={() => setOpen(false)}>
+            Order history
+          </Link>
           {error && <p className="ui-field-error text-sm" role="alert">{error}</p>}
           <button type="button" className="ui-button ui-button-secondary font-bold" aria-disabled={pending} onClick={logout}>
             {pending ? 'Signing out…' : 'Sign out'}
