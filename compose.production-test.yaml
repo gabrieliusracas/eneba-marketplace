@@ -1,0 +1,50 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    environment:
+      APP_URL: http://127.0.0.1:5191
+      APP_KEY: ${MARKETPLACE_TEST_APP_KEY:?Run scripts/test-production.mjs}
+      DB_URL: postgresql://marketplace_image_test:disposable-image-only@db:5432/marketplace_image_test
+      DB_SSLMODE: disable
+      DEPLOY_DB_NAME: marketplace_image_test
+      DEPLOY_DB_ROLE: marketplace_image_test
+      SANCTUM_STATEFUL_DOMAINS: 127.0.0.1:5191
+      BOOTSTRAP_DEMO: ${MARKETPLACE_TEST_BOOTSTRAP:-true}
+      DEMO_ACCOUNT_PASSWORD: ${MARKETPLACE_TEST_REVIEWER_PASSWORD:-}
+    ports:
+      - "127.0.0.1:5191:10000"
+    networks: [default, private]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:10000/up', false, stream_context_create(['http' => ['header' => 'Host: 127.0.0.1:5191']])) === false ? 1 : 0);"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: marketplace_image_test
+      POSTGRES_USER: marketplace_image_test
+      POSTGRES_PASSWORD: disposable-image-only
+    volumes:
+      - database-test:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "marketplace_image_test", "-d", "marketplace_image_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+networks:
+  private:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+
+volumes:
+  database-test:

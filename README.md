@@ -220,3 +220,9 @@ Pass `--headed` to the runner to watch the browser, or pass `--grep` with a test
 name to select a journey. Failure traces are saved under
 `frontend/test-results/`. See the [API reference](docs/api.md) for the frontend
 contract.
+
+## Production deployment
+
+See the [Render deployment runbook](docs/deployment.md) for dashboard setup,
+runtime settings, and verification. Run `node scripts/test-production.mjs`
+from the repository root to verify the production image with disposable PostgreSQL.

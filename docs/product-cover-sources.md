@@ -1,33 +1,21 @@
-# Demo product cover sources
+# Storefront asset provenance
 
-Reviewed 2026-12-10 for local WebP copies served by the public demo marketplace and distributed in its GitHub repository. The entries below are official reference pages. No cover files have been added because the sources reviewed did not establish permission for this use.
+The 32 product covers and four campaign banners in `frontend/public/images/demo/`
+were generated for this demo with ImageGen during the December 11 storefront
+review, then exported to WebP. The local generation record and retained PNG
+outputs were checked against the shipped files. All 36 WebPs matched distinct
+generated PNGs after decoding and resampling both versions. Git first records
+these assets in `868d4ea` and contains no earlier versions under that image tree.
 
-| Seeded product | Official reference |
-| --- | --- |
-| Hades | [Supergiant Games](https://www.supergiantgames.com/games/hades/) |
-| Hades II | [Supergiant Games](https://www.supergiantgames.com/games/hades-ii/) |
-| Stardew Valley | [ConcernedApe press page](https://www.stardewvalley.net/press/) |
-| Portal 2 | [Valve Steam listing](https://store.steampowered.com/app/620/Portal_2/) |
-| Terraria | [Terraria official site](https://terraria.org/) |
-| Slay the Spire | [Mega Crit press kit](https://www.megacrit.com/press-kits/slay-the-spire/) |
-| Hollow Knight | [Team Cherry official site and press kit link](https://www.hollowknight.com/) |
-| Celeste | [Celeste official site and press kit link](https://www.celestegame.com/) |
-| Mario Kart 8 Deluxe | [Nintendo listing](https://www.nintendo.com/us/store/products/mario-kart-8-deluxe-switch/) |
-| Super Mario Odyssey | [Nintendo listing](https://www.nintendo.com/us/store/products/super-mario-odyssey-switch/) |
-| Forza Horizon 5 | [Xbox game page](https://www.xbox.com/en-US/games/forza-horizon-5) |
-| Halo Infinite | [Halo Waypoint campaign key art](https://www.halowaypoint.com/news/welcome-to-halo-infinite) |
-| Sea of Thieves | [Xbox game page](https://www.xbox.com/en-US/games/sea-of-thieves) |
-| Ori and the Will of the Wisps | [Official game site and box art](https://www.orithegame.com/) |
-| God of War Ragnarök | [PlayStation listing](https://www.playstation.com/en-us/games/god-of-war-ragnarok/) |
-| Marvel’s Spider-Man 2 | [PlayStation listing](https://www.playstation.com/en-us/games/marvels-spider-man-2/) |
-| Ratchet & Clank: Rift Apart | [PlayStation listing](https://www.playstation.com/en-us/games/ratchet-and-clank-rift-apart/) |
-| Gran Turismo 7 | [PlayStation listing](https://www.playstation.com/en-us/games/gran-turismo-7/) |
+The Play Portal logo is a project-specific SVG created during the same
+storefront review. The favicon PNGs were made for that identity. The session
+records their creation, and Git introduces the logo and all three favicon
+sizes together in `7a1a5fd`.
 
-## Usage findings
+The earlier publisher and press-kit research predates the decision to use
+generated artwork. The recorded sources for the shipped files are the local
+generation outputs and the project logo work. Game titles and platform names
+identify the demo listings and their compatibility. The storefront is an
+unofficial assignment demo.
 
-- PlayStation’s website terms restrict content to personal, non-commercial use and expressly exclude public display and redistribution. [PlayStation website terms](https://www.playstation.com/en-us/legal/website-terms-of-use/)
-- Nintendo grants personal use of its services. Its sharing guidelines are scoped to gameplay footage and screenshots on suitable sharing platforms. [Nintendo terms](https://www.nintendo.com/us/terms-of-use/) · [Nintendo sharing guidelines](https://www.nintendo.co.jp/networkservice_guideline/index.html)
-- The Xbox purchase terms reserve rights to service artwork. Xbox’s separate game content rules cover fan creations under conditions and do not establish permission to redistribute untouched box art for the demo catalog. [Xbox purchase terms](https://www.xbox.com/en-US/legal/web-purchase) · [Xbox game content rules](https://www.xbox.com/en-US/developers/rules)
-- Steam’s subscriber agreement limits use of its content and services and provides no storefront artwork license for this project. The indie press and media pages above identify possible sources, but the reviewed pages did not establish rights for the demo storefront and public repository. [Steam Subscriber Agreement](https://store.steampowered.com/agreement/?l=english)
-
-For cleared artwork, record the exact asset URL, rights holder, applicable permission, and attribution. Export each WebP under `frontend/public/images/demo/products/` with the exact basename returned in the product’s `image_url`. Check the 4:5 desktop crop and the horizontal mobile card before packaging the production build.
+Plus Jakarta Sans is self-hosted with its [OFL license](../frontend/public/fonts/plus-jakarta-sans-OFL.txt).

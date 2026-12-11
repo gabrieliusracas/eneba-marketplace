@@ -2,6 +2,7 @@ $project = "eneba-marketplace-e2e-$([guid]::NewGuid().ToString('N'))"
 $compose = Join-Path $PSScriptRoot '../compose.e2e.yaml'
 $frontend = Join-Path $PSScriptRoot '../frontend'
 $result = 1
+$npm = if ($env:OS -eq 'Windows_NT') { 'npm.cmd' } else { 'npm' }
 
 try {
     docker compose -f $compose -p $project up --detach --build --wait --wait-timeout 90
@@ -10,7 +11,7 @@ try {
         $previousReady = $env:MARKETPLACE_E2E_READY
         try {
             $env:MARKETPLACE_E2E_READY = '1'
-            npm.cmd run test:e2e -- @args
+            & $npm run test:e2e -- @args
             $result = $LASTEXITCODE
         } finally {
             $env:MARKETPLACE_E2E_READY = $previousReady

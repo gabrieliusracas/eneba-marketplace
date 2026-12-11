@@ -4,11 +4,16 @@ namespace App\Providers;
 
 use App\Support\CartLimits;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use LogicException;
+use RuntimeException;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +30,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->isProduction()) {
+            Event::listen(DiagnosingHealth::class, function (): void {
+                try {
+                    DB::selectOne('SELECT 1');
+                } catch (Throwable) {
+                    throw new RuntimeException('Database unavailable.');
+                }
+            });
+        }
+
         foreach ([
             'marketplace.cart.max_offers' => CartLimits::MAX_OFFERS,
             'marketplace.cart.max_keys_per_offer' => CartLimits::MAX_KEYS_PER_OFFER,

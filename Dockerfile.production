@@ -1,0 +1,52 @@
+FROM node:24-bookworm-slim AS frontend
+WORKDIR /build
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM composer:2 AS composer
+
+FROM php:8.4-apache-bookworm AS php-base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq-dev \
+    && docker-php-ext-install pdo_pgsql opcache \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+
+FROM php-base AS dependencies
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/*
+COPY backend/composer.json backend/composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
+COPY backend/app/ ./app/
+COPY backend/bootstrap/*.php ./bootstrap/
+COPY backend/config/ ./config/
+COPY backend/database/ ./database/
+COPY backend/public/ ./public/
+COPY backend/resources/ ./resources/
+COPY backend/routes/ ./routes/
+COPY backend/artisan ./
+RUN composer dump-autoload --no-dev --optimize --no-interaction --no-scripts
+
+FROM php-base AS runtime
+ENV APP_ENV=production APP_DEBUG=false DB_CONNECTION=pgsql DB_SSLMODE=require \
+    SESSION_DRIVER=database SESSION_SECURE_COOKIE=true SESSION_ENCRYPT=true \
+    CACHE_STORE=database QUEUE_CONNECTION=sync LOG_CHANNEL=stderr LOG_LEVEL=warning \
+    DB_CONNECT_TIMEOUT=3 PORT=10000
+
+COPY --from=dependencies /app /app
+COPY --from=frontend /build/dist/ /app/public/
+COPY deploy/apache.conf /etc/apache2/sites-available/000-default.conf
+COPY deploy/start.sh /usr/local/bin/marketplace-start
+RUN a2enmod rewrite headers remoteip \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf 'expose_php=Off\n' > "$PHP_INI_DIR/conf.d/marketplace.ini" \
+    && printf 'Listen ${PORT}\n' > /etc/apache2/ports.conf \
+    && mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod +x /usr/local/bin/marketplace-start
+
+CMD ["/usr/local/bin/marketplace-start"]
