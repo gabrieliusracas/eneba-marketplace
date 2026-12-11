@@ -138,7 +138,7 @@ already contain data.
 The dataset includes 44 products, three sellers, four homepage campaigns, and
 14 completed orders. Each platform has Global and Europe listings. Repeated
 titles across platforms and regions support search and filter checks, and 44
-listings fill four catalog pages at the default page size of 12.
+listings fill three catalog pages at the default page size of 20.
 Completed orders leave 15 distinct products with sales and available stock,
 filling the Best sellers rail. The deals grid shows five products.
 Terraria starts without stock and Portal 2 is sold out through a past order.

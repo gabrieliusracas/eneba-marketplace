@@ -3,6 +3,7 @@ import { Check, CheckCircle, Copy } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError, request, type Resource } from '../api/client'
 import { useSession } from '../app/session'
+import { usePageTitle } from '../app/usePageTitle'
 import { CheckoutSteps } from '../cart/CheckoutSteps'
 import type { Order } from './checkout'
 import { CheckoutProduct } from './CheckoutProduct'
@@ -12,9 +13,11 @@ export function OrderConfirmationPage() {
   const { id } = useParams()
   const { session } = useSession()
   const { state } = useLocation()
+  const confirmed = session.status === 'authenticated' && state?.confirmedBy === session.account.id
+  usePageTitle(confirmed ? 'Order confirmation' : 'Order details')
   return session.status === 'authenticated'
     ? <OrderConfirmation key={session.account.id + ':' + id} id={id ?? ''}
-        confirmed={state?.confirmedBy === session.account.id} />
+        confirmed={confirmed} />
     : null
 }
 

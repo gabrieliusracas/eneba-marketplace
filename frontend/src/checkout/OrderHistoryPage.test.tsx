@@ -32,3 +32,33 @@ it('retries a failed history read and removes protected content when the session
   expect(screen.queryByRole('heading', { name: 'Order details' })).not.toBeInTheDocument()
   expect(window.location.pathname + window.location.search).toBe('/login?returnTo=%2Forders%2F12')
 })
+
+it('keeps focus on the results status when paging through order history', async () => {
+  window.history.replaceState(null, '', '/orders?per_page=1')
+  let page = 1
+  stubFetch({
+    'GET /api/user': () => Response.json(buyer),
+    'GET /api/settings': settingsResponse,
+    'GET /api/orders': () => Response.json({
+      data: [{ id: page, created_at: '2026-01-02T10:00:00Z', currency_code: 'EUR', total_minor: 499, items_count: 1 }],
+      meta: { current_page: page, last_page: 2 },
+    }),
+  })
+  const user = userEvent.setup()
+  render(<App />)
+  const purchases = await screen.findByRole('region', { name: 'Purchases' })
+  const next = await screen.findByRole('link', { name: 'Next' })
+  page = 2
+  next.focus()
+  await user.keyboard('{Enter}')
+  expect(await screen.findByRole('heading', { name: 'Order #2' })).toBeVisible()
+  expect(purchases.querySelector('[role="status"]')).toHaveFocus()
+  expect(document.activeElement).toHaveTextContent('Showing orders on page 2 of 2.')
+  expect(window.location.search).toBe('?per_page=1&page=2')
+
+  page = 1
+  screen.getByRole('link', { name: 'Previous' }).focus()
+  await user.keyboard('{Enter}')
+  expect(await screen.findByRole('heading', { name: 'Order #1' })).toBeVisible()
+  expect(purchases.querySelector('[role="status"]')).toHaveFocus()
+})

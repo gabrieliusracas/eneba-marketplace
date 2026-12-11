@@ -68,7 +68,7 @@ export function HeaderAccount({ destination, onOpen }: { destination: string; on
       </>}
       {session.status === 'authenticated' && <>
         <button ref={trigger} type="button" className="header-action ui-hover account-name"
-          aria-label="Account" aria-expanded={open} aria-controls={open ? 'header-account-panel' : undefined}
+          aria-label={`${session.account.name}, account menu`} aria-expanded={open} aria-controls={open ? 'header-account-panel' : undefined}
           onClick={() => {
             if (!open) onOpen()
             setOpen(!open)

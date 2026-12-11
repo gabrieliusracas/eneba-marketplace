@@ -115,8 +115,13 @@ function Checkout({ accountId }: { accountId: number }) {
       <CheckoutSteps current="Payment" />
       <h1 className="section-heading mb-4">Checkout</h1>
       {message && <p className="ui-field-error mb-4" role="alert">{message}</p>}
-      {saved.failed ? <p role="alert">Your saved checkout could not be verified. Checkout is paused for this account in this tab. The saved attempt is preserved for recovery.</p>
-        : saved.attempt ? (
+      {saved.failed ? (
+        <section className="cart-items grid gap-3">
+          <p role="alert">Your saved checkout could not be verified. Checkout is paused in this tab and your saved attempt is still there.</p>
+          <p>Check your order history for a matching order. If you find one, open it to retrieve your keys. If you’re unsure whether the purchase completed, keep this tab open and avoid placing the same order again.</p>
+          <Link className="ui-button ui-button-secondary justify-self-start" to="/orders">View order history</Link>
+        </section>
+      ) : saved.attempt ? (
           <section className="cart-items grid gap-3">
             <h2 className="text-lg font-bold">{pending ? 'Processing purchase' : 'Resume checkout'}</h2>
             <p>{pending

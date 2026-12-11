@@ -2,6 +2,7 @@ import { ArrowLeft, Gamepad2, Globe2, KeyRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError, request, type Resource } from '../api/client'
+import { usePageTitle } from '../app/usePageTitle'
 import { AddToCartButton } from '../cart/AddToCartButton'
 import { ProductCover } from './ProductCard'
 import { formatEuro, platformLabels, regionLabels, type CatalogProduct } from './catalogProduct'
@@ -124,6 +125,11 @@ function ProductDetailsContent({ product }: { product: ProductDetails }) {
 function ProductDetailsRead({ slug }: { slug: string }) {
   const [read, setRead] = useState<ProductRead>({ status: 'loading' })
   const { status } = read
+  const title = read.status === 'ready' ? read.product.name
+    : read.status === 'missing' ? 'Product not found'
+    : read.status === 'error' ? 'Product unavailable'
+    : 'Product details'
+  usePageTitle(title)
 
   useEffect(() => {
     if (status !== 'loading') return

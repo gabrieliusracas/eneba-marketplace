@@ -26,7 +26,9 @@ test('guest cart survives registration and the purchase is available after signi
   const email = 'journey@example.test'
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/catalog?q=Hollow+Knight')
+  await expect(page).toHaveTitle('Catalog | Game Market')
   await page.getByRole('link', { name: /Hollow Knight/ }).click()
+  await expect(page).toHaveTitle('Hollow Knight | Game Market')
   await addSellerOffer(page)
   await page.getByRole('button', { name: /Increase quantity/ }).click()
   const quantity = page.getByRole('group', { name: /Quantity for Hollow Knight/ })
@@ -45,7 +47,7 @@ test('guest cart survives registration and the purchase is available after signi
   const orderUrl = page.url()
   await page.goto('/cart')
   await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible()
-  await page.getByRole('button', { name: 'Account', exact: true }).click()
+  await page.getByRole('button', { name: 'E2E Shopper, account menu', exact: true }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
 
@@ -56,6 +58,7 @@ test('guest cart survives registration and the purchase is available after signi
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).toHaveURL(orderUrl)
   await page.getByRole('link', { name: 'Back to order history' }).click()
+  await expect(page).toHaveTitle('Order history | Game Market')
   await page.getByRole('link', { name: /View order #/ }).click()
   await expect(keys).toHaveText(deliveredKeys)
   const historicalOrder = page.getByRole('region', { name: 'Your digital keys' })

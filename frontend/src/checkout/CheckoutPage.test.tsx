@@ -55,10 +55,18 @@ it('refreshes a price conflict and uses a fresh UUID only after reconfirmation',
 
 it('preserves an unreadable saved attempt and pauses checkout', async () => {
   sessionStorage.setItem(attemptStorage(buyer.id), '{')
-  stubFetch({ ...checkoutRoutes, 'POST /api/cart/preview': () => previewResponse([cartLine()]) })
+  stubFetch({
+    ...checkoutRoutes,
+    'POST /api/cart/preview': () => previewResponse([cartLine()]),
+    'GET /api/orders': () => Response.json({ data: [], meta: { current_page: 1, last_page: 1 } }),
+  })
+  const user = userEvent.setup()
   render(<App />)
   expect(await screen.findByText(/Checkout is paused/)).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Confirm and pay' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Retry original purchase' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('link', { name: 'View order history' }))
+  expect(await screen.findByRole('heading', { name: 'Order history' })).toBeVisible()
   expect(sessionStorage.getItem(attemptStorage(buyer.id))).toBe('{')
 })
 

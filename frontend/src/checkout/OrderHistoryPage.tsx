@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ApiError, request, type Resource } from '../api/client'
 import { useSession } from '../app/session'
@@ -22,32 +22,38 @@ export function OrderHistoryPage() {
   const search = query.toString()
 
   return session.status === 'authenticated'
-    ? <OrderHistoryList key={session.account.id + ':' + search} search={search} />
+    ? <OrderHistoryList key={session.account.id} search={search} />
     : null
 }
 
 function OrderHistoryList({ search }: { search: string }) {
   const { settings, refresh } = useSettings()
+  const resultsStatus = useRef<HTMLParagraphElement>(null)
   const [revision, setRevision] = useState(0)
-  const [read, setRead] = useState<{ response: OrderHistory } | { error: 'invalid' | 'failed' }>()
+  const [read, setRead] = useState<{
+    search: string
+    revision: number
+    result: { response: OrderHistory } | { error: 'invalid' | 'failed' }
+  }>()
 
   useEffect(() => {
     const controller = new AbortController()
     request<OrderHistory>(search ? '/api/orders?' + search : '/api/orders', {
       signal: controller.signal, cache: 'no-store',
     }).then((response) => {
-      if (!controller.signal.aborted) setRead({ response })
+      if (!controller.signal.aborted) setRead({ search, revision, result: { response } })
     }).catch((failure: unknown) => {
       if (controller.signal.aborted) return
       const invalid = failure instanceof ApiError && failure.status === 422
       if (invalid) refresh()
-      setRead({ error: invalid ? 'invalid' : 'failed' })
+      setRead({ search, revision, result: { error: invalid ? 'invalid' : 'failed' } })
     })
     return () => controller.abort()
   }, [search, revision, refresh])
 
-  const response = read && 'response' in read ? read.response : undefined
-  const error = read && 'error' in read ? read.error : undefined
+  const result = read?.search === search && read.revision === revision ? read.result : undefined
+  const response = result && 'response' in result ? result.response : undefined
+  const error = result && 'error' in result ? result.error : undefined
   const current = response?.meta.current_page ?? 1
   const last = response?.meta.last_page ?? 1
   const reachable = Math.min(last, settings?.order_history.max_page ?? last)
@@ -59,27 +65,42 @@ function OrderHistoryList({ search }: { search: string }) {
     return { pathname: '/orders', search: next.toString() }
   }
 
+  function focusResults(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      resultsStatus.current?.focus()
+    }
+  }
+
+  const status = !result ? 'Loading your orders…'
+    : error === 'invalid' ? 'This link has invalid pagination options.'
+    : error === 'failed' ? 'Your orders could not load.'
+    : current > last ? 'There are no orders on this page.'
+    : !response?.data.length ? 'You haven’t placed any orders yet.'
+    : reachable > 1 ? `Showing orders on page ${current} of ${reachable}.`
+    : response.data.length === 1 ? '1 order' : `${response.data.length} orders`
+
   return (
     <div className="cart-page">
       <h1 className="section-heading mb-4">Order history</h1>
       <section className="cart-items grid gap-4" aria-label="Purchases">
-        {!read && <p role="status">Loading your orders…</p>}
+        <p role={error ? 'alert' : 'status'} ref={resultsStatus} tabIndex={-1}
+          className="scroll-mt-20 text-sm text-navigation">
+          {status}
+        </p>
         {error === 'invalid' && <>
-          <p role="alert">This link has invalid pagination options.</p>
-          <Link className="ui-button ui-button-secondary justify-self-start" to="/orders">Go to first page</Link>
+          <Link className="ui-button ui-button-secondary justify-self-start" to="/orders"
+            onClick={focusResults}>Go to first page</Link>
         </>}
         {error === 'failed' && <>
-          <p role="alert">Your orders could not load.</p>
           <button type="button" className="ui-button ui-button-secondary justify-self-start" onClick={() => {
-            setRead(undefined)
+            resultsStatus.current?.focus()
             setRevision((value) => value + 1)
           }}>Retry</button>
         </>}
         {response && (current > last ? <>
-          <p>There are no orders on this page.</p>
-          <Link className="ui-button ui-button-secondary justify-self-start" to={pageUrl(1)}>Go to first page</Link>
+          <Link className="ui-button ui-button-secondary justify-self-start" to={pageUrl(1)}
+            onClick={focusResults}>Go to first page</Link>
         </> : response.data.length === 0 ? <>
-          <p>You haven’t placed any orders yet.</p>
           <Link className="ui-button ui-button-secondary justify-self-start" to="/catalog">Browse games</Link>
         </> : (
           <ul className="grid gap-3" role="list">
@@ -104,10 +125,10 @@ function OrderHistoryList({ search }: { search: string }) {
         {response && current <= reachable && reachable > 1 && (
           <nav className="flex flex-wrap items-center gap-3" aria-label="Order history pages">
             {current > 1 && <Link className="ui-button ui-button-secondary min-h-11" rel="prev"
-              to={pageUrl(current - 1)}>Previous</Link>}
+              to={pageUrl(current - 1)} onClick={focusResults}>Previous</Link>}
             <span aria-current="page">Page {current} of {reachable}</span>
             {current < reachable && <Link className="ui-button ui-button-secondary min-h-11" rel="next"
-              to={pageUrl(current + 1)}>Next</Link>}
+              to={pageUrl(current + 1)} onClick={focusResults}>Next</Link>}
           </nav>
         )}
       </section>
