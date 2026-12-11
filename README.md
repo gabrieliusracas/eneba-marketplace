@@ -223,6 +223,8 @@ contract.
 
 ## Production deployment
 
+Open the [live marketplace on Render](https://eneba-marketplace-rw13.onrender.com).
+
 See the [Render deployment runbook](docs/deployment.md) for dashboard setup,
 runtime settings, and verification. Run `node scripts/test-production.mjs`
 from the repository root to verify the production image with disposable PostgreSQL.
