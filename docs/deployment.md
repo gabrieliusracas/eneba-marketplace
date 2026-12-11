@@ -1,5 +1,7 @@
 # Render deployment runbook
 
+Public application: [Play Portal marketplace](https://eneba-marketplace-rw13.onrender.com).
+
 ## 1. Verify locally and review publication
 
 The repository provides the production Dockerfile, same-origin routing, startup
@@ -80,7 +82,7 @@ These settings require the repository owner.
 | `DB_URL` | Render's internal PostgreSQL URL. Treat the full value as a secret. |
 | `DEPLOY_DB_NAME`, `DEPLOY_DB_ROLE` | Expected database name and role copied independently from the database Info page. Startup compares them with the live database, login, and effective role. |
 | `SANCTUM_STATEFUL_DOMAINS` | `<service>.onrender.com` without the scheme. Leave `SESSION_DOMAIN` unset for host-only cookies. |
-| `BOOTSTRAP_DEMO`, `DEMO_ACCOUNT_PASSWORD` | Set the flag to `true` for the first deployment. Enter a unique generated password for `reviewer@example.test` and share it through the private reviewer handoff. Remove both environment variables after initialization. This preserves the account and its sample orders. |
+| `BOOTSTRAP_DEMO`, `DEMO_ACCOUNT_PASSWORD` | Set the flag to `true` for the first deployment and enter a unique generated password for `reviewer@example.test`. Remove both environment variables after initialization. This preserves the account and its sample orders. Reviewers can register their own accounts through the storefront. |
 
 The image supplies `APP_ENV=production`, `APP_DEBUG=false`, PostgreSQL with
 `DB_SSLMODE=require`, database-backed encrypted sessions and cache, secure
@@ -90,12 +92,23 @@ configuration recognizes the HTTPS connection terminated by Render and uses
 the public edge's documented `CF-Connecting-IP` for rate limits. The image
 does not consume Render environment variables as Docker build arguments.
 
-Render Free spins down after 15 idle minutes and can take about a minute to
-wake. Check that the workspace's free hours, bandwidth, and build minutes are
-sufficient. If billing is enabled, set a pipeline spend limit and check
-potential bandwidth overages.
+### Free-tier limits
 
-[Render Docker](https://render.com/docs/docker) · [Render TLS and ports](https://render.com/docs/web-services) · [Render edge headers](https://render.com/articles/host-pocketbase-on-render) · [Build usage](https://render.com/docs/build-pipeline) · [Bandwidth usage](https://render.com/docs/outbound-bandwidth)
+- The web service spins down after 15 idle minutes and can take about a minute
+  to wake. Its filesystem is ephemeral, and the plan provides a single
+  instance with no persistent disk, shell access, pre-deploy commands, or
+  one-off jobs.
+- A Hobby workspace includes 750 free web-service instance hours, 500 build
+  minutes, and 5 GB of outbound bandwidth per month. Exhausted instance hours
+  suspend free web services until the next month. Without a payment method,
+  exhausted build minutes pause new builds and exhausted bandwidth suspends
+  free services. With billing enabled, check overage costs and the build spend
+  limit.
+- Free PostgreSQL has 1 GB of storage and provides neither managed backups nor
+  connection pooling. It becomes inaccessible 30 days after creation. Render
+  deletes it after a further 14-day grace period unless it is upgraded.
+
+[Render Free tier](https://render.com/docs/free) · [Render Docker](https://render.com/docs/docker) · [Render TLS and ports](https://render.com/docs/web-services) · [Render edge headers](https://render.com/articles/host-pocketbase-on-render) · [Build usage](https://render.com/docs/build-pipeline) · [Bandwidth usage](https://render.com/docs/outbound-bandwidth)
 
 ## 5. Verify the live service
 
@@ -129,3 +142,37 @@ potential bandwidth overages.
    Never use a reset command as a deployment recovery step.
 
 [Render deploy lifecycle](https://render.com/docs/deploys) · [Health checks](https://render.com/docs/health-checks) · [Supported PostgreSQL extensions](https://render.com/docs/postgresql-extensions)
+
+## Milestone 24 deployment verification
+
+**Status: Complete.** The protected pull request, push CI on the merge commit,
+and automatic Render deployment were verified.
+
+| UTC on 2026-12-11 | Observation |
+| --- | --- |
+| Before merge | GitHub reported PR #1 as blocked while the required `Deployment CI` check ran. The [PR check](https://github.com/gabrieliusracas/eneba-marketplace/actions/runs/48702404693) passed. |
+| 03:06:15 | [PR #1](https://github.com/gabrieliusracas/eneba-marketplace/pull/1) merged into `main` at `dffe7eac5c3c156d21b1f31bf587bf1b478e2710`. |
+| 03:06:18 | The [GitHub Actions push run](https://github.com/gabrieliusracas/eneba-marketplace/actions/runs/48703281511) started on that exact `main` SHA. |
+| 03:09:54 | [Deployment CI](https://github.com/gabrieliusracas/eneba-marketplace/actions/runs/48703281511/job/149707930327) completed successfully. The successful workflow run was last updated at 03:09:55 UTC. |
+| About 03:09:57 | Render Auto-Deploy began for the same SHA. The start second is inferred from the reported 1m 46s duration and live timestamp. Render Events shows minute precision for the start. |
+| 03:10:10–03:10:23 | The Docker build finished. Startup verified PostgreSQL identity, `pg_trgm`, and the catalog index, found the existing bootstrap record, and started Apache with `RENDER_INGRESS` enabled. |
+| 03:11:43 | Render reported the service live. |
+| 03:14:20–03:14:23 | Direct HTTPS requests and Chrome DevTools reached the live service. `/up` returned HTTP 200 with `{"status":"up"}`. The homepage, product deep link, catalog, sign-in, and registration returned HTTP 200. HTTP redirected to HTTPS with 301. |
+
+The Render timing comes from the repository owner's Deploys and Events records,
+converted from GMT+2 to UTC.
+
+Playwright rendered the desktop Hades product page with three purchasable
+offers. At 390 px, typo search for `Hadess` found Hades, the guest cart showed the
+selected offer without horizontal overflow, and checkout redirected to sign-in
+with a return path to `/checkout`. The registration form also rendered. This
+post-deployment check used guest browsing and cart state. The earlier hosted
+verification covered registration, sign-in and sign-out, simulated checkout,
+and order ownership with separate accounts.
+
+**Known limitation — hosted HSTS.** The production image at `dffe7ea` returned
+`Strict-Transport-Security: max-age=300` on local GET and HEAD requests in
+Render ingress mode. Public HTTPS responses at 03:22:45 UTC omitted the header,
+including on the homepage, `/up`, a product deep link, and a forbidden path.
+The cause of the difference is unconfirmed. HTTP continues to redirect to
+HTTPS. This limitation was accepted for the assignment.
