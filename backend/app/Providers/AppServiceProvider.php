@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Homepage\BannerBlockProvider;
+use App\Homepage\BestSellerBlockProvider;
+use App\Homepage\HomepageService;
+use App\Homepage\PlatformShortcutBlockProvider;
+use App\Homepage\UnderTenEurosBlockProvider;
 use App\Support\CartLimits;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Events\DiagnosingHealth;
@@ -22,7 +27,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(HomepageService::class, fn ($app) => new HomepageService([
+            $app->make(BannerBlockProvider::class),
+            $app->make(PlatformShortcutBlockProvider::class),
+            $app->make(BestSellerBlockProvider::class),
+            $app->make(UnderTenEurosBlockProvider::class),
+        ]));
     }
 
     /**
